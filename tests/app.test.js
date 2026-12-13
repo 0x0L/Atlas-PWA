@@ -25,11 +25,12 @@ after(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });
 
-function launch(t, records = {}, language = "fr") {
+function launch(t, records = {}, language = "fr", beforeParse) {
   const dom = new JSDOM(html, {
     url: scope,
     runScripts: "outside-only",
     pretendToBeVisual: true,
+    beforeParse,
   });
   t.after(() => dom.window.close());
   const { window } = dom;
@@ -54,6 +55,27 @@ function launch(t, records = {}, language = "fr") {
   return { window, document, get };
 }
 const legacyMiss = { n: 1, ok: 0, wrong: 1, lastOK: false };
+
+test("the headphone buttons share the saved mute setting and expose their state", (t) => {
+  const { get, document, window } = launch(t, {}, "fr", window => {
+    window.AudioContext = class {};
+    window.localStorage.setItem("atlas.sound", "off");
+  });
+  const home = get("home").querySelector("button[data-sound]");
+  const game = get("game").querySelector("button[data-sound]");
+  assert.equal(home.hidden, false);
+  assert.equal(home.getAttribute("aria-label"), "Son");
+  assert.equal(home.getAttribute("aria-pressed"), "false");
+  home.click();
+  assert.equal(game.getAttribute("aria-pressed"), "true");
+  assert.equal(window.localStorage.getItem("atlas.sound"), "on");
+  document.querySelector('[data-lang="en"]').click();
+  assert.equal(game.getAttribute("aria-label"), "Sound");
+  get("start").click();
+  game.click();
+  assert.equal(home.getAttribute("aria-pressed"), "false");
+  assert.equal(window.localStorage.getItem("atlas.sound"), "off");
+});
 
 test("home statistics combine saved and new attempts, including reviews and skips", (t) => {
   const { get, document, window } = launch(
@@ -254,6 +276,43 @@ test("a country tap scores immediately while dragging and tapping water leave th
   assert.match(get("score").textContent, /1 \/ 1/);
 });
 
+test("a missed country tap frames both markers across the date line, including after recentering", (t) => {
+  const { get, window } = launch(t, { "FJI:click": legacyMiss }, "en");
+  get("weak").click();
+  const map = get("map");
+  map.setPointerCapture = () => {};
+  const [x, y, width, height] = map.getAttribute("viewBox").split(" ").map(Number);
+  const samoa = map.querySelector('circle[data-id="WSM"]');
+  const lon = Number(samoa.getAttribute("cx"));
+  const mapY = Number(samoa.getAttribute("cy"));
+  for (const type of ["pointerdown", "pointerup"]) {
+    samoa.dispatchEvent(Object.assign(new window.Event(type, { bubbles: true }), {
+      pointerId: 1,
+      clientX: ((lon - x) / width) * 360,
+      clientY: ((mapY - y) / height) * 260,
+    }));
+  }
+  assert.ok(samoa.classList.contains("wrong"));
+  assert.ok(map.querySelector('[data-id="FJI"].correct'));
+  assert.match(get("targetKey").textContent, /Fiji/);
+  assert.match(get("guessKey").textContent, /Samoa/);
+  const frame = map.getAttribute("viewBox");
+  const [left, top, w, h] = frame.split(" ").map(Number);
+  assert.ok(w < 30);
+  const segment = [...map.querySelectorAll("line")].find(line => {
+    return [1, 2].every(i => {
+      const px = Number(line.getAttribute("x" + i));
+      const py = Number(line.getAttribute("y" + i));
+      return px > left && px < left + w && py > top && py < top + h;
+    });
+  });
+  assert.ok(segment);
+  assert.ok(Math.abs(Number(segment.getAttribute("x2")) - (lon + 360)) < 0.001);
+  get("zin").click();
+  get("reset").click();
+  assert.equal(map.getAttribute("viewBox"), frame);
+});
+
 test("Enter shows the correction and the first click on Next advances exactly one question", (t) => {
   const { document, get, window } = launch(t, {
     "FRA:capital": legacyMiss,
@@ -276,7 +335,7 @@ test("Enter shows the correction and the first click on Next advances exactly on
   assert.equal(document.activeElement, answer);
   assert.ok(get("feedback").hidden);
   assert.ok(enter("keydown").defaultPrevented);
-  assert.equal(document.activeElement, get("feedback"));
+  assert.equal(document.activeElement, get("next"));
   assert.ok(enter("keydown", { repeat: true }).defaultPrevented);
   enter("keyup");
   assert.match(get("progress").textContent, /1 \/ 2/);
@@ -305,8 +364,11 @@ test("Enter shows the correction and the first click on Next advances exactly on
   answer.value = "Rome";
   enter("keydown");
   enter("keyup");
-  assert.equal(document.activeElement, get("feedback"));
-  enter("keydown");
+  assert.equal(document.activeElement, get("next"));
+  get("leave").click();
+  get("resume").click();
+  assert.equal(document.activeElement, get("next"));
+  document.activeElement.click();
   assert.equal(get("results").hidden, false);
 });
 
@@ -324,6 +386,64 @@ test("a city marker can be adjusted with the keyboard before scoring", (t) => {
   assert.match(get("feedback").textContent, /km/);
   get("next").click();
   assert.match(get("breakdown").textContent, /1\/1 cities placed/);
+});
+test("the 200 km placement radius applies to capitals and other cities", (t) => {
+  for (const [id, longitude, latitude] of [
+    ["FRA-capital", 2.33, 48.87],
+    ["AUS-sydney", 151.2094, -33.865],
+  ]) {
+    for (const distance of [199, 201]) {
+      const { get, window } = launch(t, { [id + ":city"]: legacyMiss });
+      get("weak").click();
+      assert.match(get("cityHint").textContent, /200 km/);
+      const map = get("map");
+      map.setPointerCapture = () => {};
+      const [x, y, width, height] = map.getAttribute("viewBox").split(" ").map(Number);
+      const guessLatitude = latitude + (distance / 6371) * (180 / Math.PI);
+      for (const type of ["pointerdown", "pointerup"]) {
+        map.dispatchEvent(Object.assign(new window.Event(type), {
+          pointerId: 1,
+          clientX: ((longitude - x) / width) * 360,
+          clientY: ((-guessLatitude - y) / height) * 260,
+        }));
+      }
+      assert.equal(Number(map.querySelector("ellipse").getAttribute("ry")), 200 / 111.2);
+      get("confirmPlace").click();
+      assert.equal(get("feedback").dataset.outcome, distance < 200 ? "correct" : "incorrect");
+      assert.match(get("answerDetail").textContent, /200 km ou moins/);
+      assert.ok(map.querySelector(".reveal-target"));
+      assert.equal(!!map.querySelector(".reveal-guess.missed"), distance > 200);
+    }
+  }
+});
+test("population feedback distinguishes an accepted estimate, a miss and a skip", (t) => {
+  for (const [estimate, outcome, verdict] of [
+    ["65", "correct", "Bonne réponse !"],
+    ["2", "incorrect", "Mauvaise réponse"],
+    [null, "skipped", "Question passée."],
+  ]) {
+    const vibrations = [];
+    const { get } = launch(t, { "FRA:population": legacyMiss }, "fr", window => {
+      window.localStorage.setItem("atlas.sound", "off");
+      window.navigator.vibrate = duration => vibrations.push(duration);
+    });
+    get("weak").click();
+    if (estimate === null) get("skip").click();
+    else {
+      get("populationUnit").value = "1000000";
+      get("answer").value = estimate;
+      get("answerform").requestSubmit();
+    }
+    assert.equal(get("feedback").dataset.outcome, outcome);
+    assert.deepEqual(vibrations, outcome === "incorrect" ? [60] : []);
+    get("leave").click();
+    get("resume").click();
+    assert.deepEqual(vibrations, outcome === "incorrect" ? [60] : []);
+    assert.equal(get("verdict").textContent, verdict);
+    assert.match(get("expectedAnswer").textContent, /habitants en 2023/);
+    if (estimate === null) assert.equal(get("answerDetail").textContent, "");
+    else assert.match(get("answerDetail").textContent, /Ton estimation.*20 %/);
+  }
 });
 test("the production worker precaches all assets and serves offline requests at a project subpath", async () => {
   const listeners = {};

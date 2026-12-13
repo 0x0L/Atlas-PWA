@@ -1,5 +1,6 @@
 import { language, t, number, initLanguages, descriptions } from "./i18n.js";
 import DATA from "./data.json";
+import { initSound, playSound } from "./sound.js";
 import {
   normalize,
   terms,
@@ -26,7 +27,7 @@ const labels = {
   city: "Locate a city",
   population: "Estimate the population",
 };
-const cityRadiusKm = 100;
+const cityRadiusKm = 200;
 const countriesEn = new Intl.DisplayNames(["en"], { type: "region" });
 for (const c of C) c.nameEn = countriesEn.of(c.iso2);
 const cityNamesEn = {
@@ -135,7 +136,7 @@ let questions = [],
   base,
   sessionRegion = "World",
   score = 0,
-  cityReveal = null;
+  mapReveal = null;
 const svg = $("map"),
   shapes = $("shapes"),
   allDots = [];
@@ -286,7 +287,7 @@ function draw() {
     dot.setAttribute("r", Math.max(0.025, unitsPerPixel * 4.5)),
   );
   drawPin(unitsPerPixel);
-  drawCityReveal(unitsPerPixel);
+  drawMapReveal(unitsPerPixel);
   const question = questions[idx];
   if (question?.mode === "capital") {
     const [lon, lat] = question.c.capitalCoords;
@@ -298,20 +299,20 @@ function draw() {
     }
   }
 }
-const cityOverlay = el("g", {
+const revealOverlay = el("g", {
   "pointer-events": "none",
   "aria-hidden": "true",
 });
-svg.append(cityOverlay);
+svg.append(revealOverlay);
 
-function drawCityReveal(scale) {
-  cityOverlay.replaceChildren();
-  if (!cityReveal) return;
-  const { target, guess } = cityReveal;
+function drawMapReveal(scale) {
+  revealOverlay.replaceChildren();
+  if (!mapReveal) return;
+  const { target, guess, missed } = mapReveal;
   for (const offset of [-360, 0, 360]) {
     const [x, y] = target;
     if (guess) {
-      cityOverlay.append(
+      revealOverlay.append(
         el("line", {
           x1: x + offset,
           y1: y,
@@ -324,22 +325,20 @@ function drawCityReveal(scale) {
         }),
       );
     }
-    cityOverlay.append(
+    revealOverlay.append(
       el("path", {
-        d: "M0,-6 L6,0 L0,6 L-6,0 Z",
-        class: "capital-marker",
+        d: "M0,-8 L8,0 L0,8 L-8,0 Z",
+        class: "reveal-target",
         transform: `translate(${x + offset} ${y}) scale(${scale})`,
       }),
     );
     if (guess)
-      cityOverlay.append(
+      revealOverlay.append(
         el("circle", {
           cx: guess[0] + offset,
           cy: guess[1],
-          r: 8 * scale,
-          fill: "none",
-          stroke: "#9a382a",
-          "stroke-width": 2.5,
+          r: 9 * scale,
+          class: missed ? "reveal-guess missed" : "reveal-guess",
           "vector-effect": "non-scaling-stroke",
         }),
       );
@@ -488,6 +487,7 @@ svg.addEventListener("keydown", (e) => {
 let manualView = false;
 function initialView() {
   const q = questions[idx];
+  if (mapReveal) return revealView();
   if (!q || mapQuestion(q.mode)) return fit(regions[sessionRegion]);
   return countryView(q);
 }
@@ -604,8 +604,11 @@ function pointerEnd(e, cancel) {
   if (questions[idx].mode === "city") {
     placeAt(...worldPoint(e.clientX, e.clientY));
   } else if (questions[idx].mode === "click") {
-    if (p.id) respond(p.id);
-    else {
+    if (p.id) {
+      const [x, y] = worldPoint(p.x, p.y);
+      pendingPosition = [x, -y];
+      respond(p.id);
+    } else {
       $("placementStatus").hidden = false;
       $("placementStatus").textContent = t(
         "Tap a country or its dot on the map.",
@@ -691,7 +694,7 @@ function selectedMode() {
 function updateFormatSetting() {
   const mode = selectedMode();
   $("formatLabel").hidden = mapQuestion(mode);
-  $("modeDescription").textContent = t(descriptions[mode]);
+  $("modeDescription").textContent = t(descriptions[mode], { radius: cityRadiusKm });
 }
 $("mode").onchange = updateFormatSetting;
 updateFormatSetting();
@@ -740,6 +743,7 @@ function start(retry) {
   score = 0;
   idx = 0;
   if (timer) timer.poolSize = questions.length;
+  playSound("start");
   showScreen("game");
   show();
   runTimer();
@@ -950,13 +954,21 @@ function renderQuestionText() {
   $("question").textContent = prompts[mode];
   $("capitalKey").textContent =
     t(c.id === "NRU" ? "◆ Seat of government." : "◆ Capital.") + " ";
-  $("cityHint").hidden = mode !== "city";
-  $("cityHint").textContent =
-    locked && cityReveal
-      ? t(cityReveal.guess ? "○ Your guess · ◆ Target city" : "◆ Target city")
-      : t(
-          "Aim within 100 km. The ring around your marker shows the tolerance.",
-        );
+  $("cityHint").hidden = mode !== "city" || locked;
+  $("cityHint").textContent = t(
+    "Aim within {radius} km. The ring around your marker shows the tolerance.",
+    { radius: cityRadiusKm },
+  );
+  $("revealKey").hidden = !mapReveal;
+  if (mapReveal) {
+    const result = history.at(-1);
+    $("targetKey").textContent = t("◆ Target: {name}", { name });
+    $("guessKey").hidden = !mapReveal.guess;
+    $("guessKey").classList.toggle("missed", mapReveal.missed);
+    $("guessKey").textContent = mode === "click"
+      ? t("○ Your choice: {name}", { name: guessText(result) })
+      : t("○ Your marker");
+  }
   $("mapHelp").textContent = t(
     locked
       ? "Zoom in to explore the correct location."
@@ -976,17 +988,18 @@ function renderQuestionText() {
 }
 function focusGameControl() {
   const control = locked
-    ? $("feedback")
+    ? $("next")
     : !$("answerform").hidden
       ? $("answer")
       : !$("choices").hidden
         ? $("choices").firstElementChild
         : svg;
   control.focus({ preventScroll: true });
+  if (locked) $("correction").scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 function show() {
   locked = false;
-  cityReveal = null;
+  mapReveal = null;
   pendingPosition = null;
   const { c, mode } = questions[idx];
   const choiceCount = questions[idx].format;
@@ -1054,38 +1067,25 @@ function distanceKm([lon, lat], [targetLon, targetLat]) {
   return 12742 * Math.asin(Math.sqrt(Math.min(1, a)));
 }
 
-function revealCity(city, position) {
-  const [lon, lat] = city.coords;
-  const center = view[0] + view[2] / 2;
-  const x = lon + 360 * Math.round((center - lon) / 360);
-  const target = [x, -lat];
+function revealView() {
+  const { target, guess } = mapReveal;
+  const [x, y] = target;
+  const [gx, gy] = guess || target;
+  const minimum = questions[idx].mode === "city" ? 4 : 0.3;
+  const width = Math.max(minimum, Math.abs(gx - x) * 1.4);
+  const height = Math.max(minimum, Math.abs(gy - y) * 1.4);
+  return fit([(gx + x - width) / 2, (gy + y - height) / 2, width, height]);
+}
+
+function revealLocations(target, position, missed) {
+  // Use the nearest copy of the guess when the pair straddles the date line.
   const guess = position && [
-    position[0] + 360 * Math.round((x - position[0]) / 360),
+    position[0] + 360 * Math.round((target[0] - position[0]) / 360),
     -position[1],
   ];
-  cityReveal = {
-    target: [lon, -lat],
-    guess: guess && [guess[0] - (x - lon), guess[1]],
-  };
-  const points = guess ? [target, guess] : [target];
-  if (
-    points.some(
-      ([px, py]) =>
-        px < view[0] ||
-        px > view[0] + view[2] ||
-        py < view[1] ||
-        py > view[1] + view[3],
-    )
-  ) {
-    const [gx, gy] = guess || target;
-    const w = Math.max(4, Math.abs(gx - x) * 1.3),
-      h = Math.max(3, Math.abs(gy + lat) * 1.3);
-    view = fit([(gx + x - w) / 2, (gy - lat - h) / 2, w, h]);
-  }
-  $("cityHint").textContent = t(
-    guess ? "○ Your guess · ◆ Target city" : "◆ Target city",
-  );
-  draw();
+  mapReveal = { target, guess, missed };
+  manualView = false;
+  view = revealView();
 }
 
 function respond(raw, skip = false) {
@@ -1123,7 +1123,7 @@ function respond(raw, skip = false) {
       km = Math.round(distanceKm(raw, c.coords) * 10) / 10;
       ok = km <= cityRadiusKm;
     }
-    revealCity(c, skip ? null : raw);
+    revealLocations([c.coords[0], -c.coords[1]], skip ? null : raw, !ok && !skip);
   } else if (mode === "population" && !skip) {
     ok = Math.abs(estimate - c.population) <= c.population * populationMargin;
   } else if (mode === "click") {
@@ -1145,10 +1145,16 @@ function respond(raw, skip = false) {
   });
   if (ok) score++;
   record(c, mode, ok, questions[idx].format);
-  if (mode === "click" && !ok) view = countryView({ c, mode });
+  if (mode === "click" && !ok) {
+    if (skip) view = countryView({ c, mode });
+    else {
+      const target = c.dot || [c.capitalCoords[0], -c.capitalCoords[1]];
+      revealLocations(target, pendingPosition, true);
+    }
+  }
   if (mapQuestion(mode)) {
     $("placementStatus").hidden = true;
-    $("mapHelp").textContent = t("Zoom in to explore the correct location.");
+    renderQuestionText();
     draw();
   }
   if (mode === "click" || mode === "name") {
@@ -1156,6 +1162,9 @@ function respond(raw, skip = false) {
     paint(c.id, "correct");
     if (!ok && mode === "click" && !skip) paint(raw, "wrong");
   }
+  const outcome = feedbackOutcome(history.at(-1));
+  playSound(outcome);
+  if (outcome === "incorrect") navigator.vibrate?.(60);
   renderFeedback(history.at(-1));
   $("next").hidden = false;
   $("choices").hidden = true;
@@ -1164,8 +1173,7 @@ function respond(raw, skip = false) {
   $("populationUnit").disabled = true;
   $("answerform").querySelector("button").disabled = true;
   $("skip").hidden = true;
-  $("feedback").focus({ preventScroll: true });
-  $("correction").scrollIntoView({ block: "nearest", behavior: "instant" });
+  focusGameControl();
 
   update();
 }
@@ -1180,63 +1188,60 @@ function guessText(q) {
   if (q.mode === "click") return displayName(byId.get(q.raw));
   return q.format ? optionText(q.raw, q.mode) : q.raw;
 }
+function feedbackOutcome(q) {
+  return q.skip ? "skipped" : q.ok ? "correct" : "incorrect";
+}
+const verdicts = {
+  correct: ["✓", "Correct!"],
+  incorrect: ["×", "Incorrect answer"],
+  skipped: ["→", "Question skipped."],
+};
 function renderFeedback(q) {
-  const strong = document.createElement("strong"),
-    msg = document.createElement("div"),
-    f = $("feedback");
-  f.className = "feedback" + (q.ok ? "" : " bad");
-  const given = guessText(q),
-    answer = answerText(q);
+  const outcome = feedbackOutcome(q);
+  const [icon, title] = verdicts[outcome];
+  const feedback = $("feedback");
+  feedback.dataset.outcome = outcome;
+  $("feedbackIcon").textContent = icon;
+  $("verdict").textContent = t(title);
+  const answer = answerText(q);
+  let expected = q.ok ? answer : t("Expected answer: {answer}", { answer });
+  const details = [];
   if (q.mode === "city") {
-    strong.textContent = q.skip
-      ? t("Question skipped.")
-      : t(
-          q.km <= 10
-            ? "Very precise! "
-            : q.ok
-              ? "Point scored! "
-              : "Outside the target. ",
-        ) +
-        given +
-        t(" away.");
-    msg.textContent = displayName(q.c) + " · " + displayName(q.c.country);
+    expected = answer + " · " + displayName(q.c.country);
+    if (!q.skip) {
+      details.push(
+        t("{distance} km from the city (target: {radius} km or less).", {
+          distance: number(q.km),
+          radius: number(cityRadiusKm),
+        }),
+      );
+    }
   } else if (q.mode === "population") {
-    strong.textContent = answer + t(" people in ") + populationYear + ".";
-    const error = number(
-      Math.abs(q.estimate - q.c.population) / q.c.population,
-      { style: "percent", maximumFractionDigits: 1 },
-    );
-    msg.textContent = q.skip
-      ? t("Question skipped.")
-      : t("Your estimate: ") +
-        given +
-        " · " +
-        (q.estimate === q.c.population
-          ? t("Exactly right!")
-          : (q.estimate > q.c.population ? t("Over by ") : t("Under by ")) +
-            error);
+    expected = t("{count} people in {year}", {
+      count: answer,
+      year: populationYear,
+    });
+    if (!q.skip) {
+      const error = (q.estimate - q.c.population) / q.c.population;
+      const difference = error === 0
+        ? t("Exactly right!")
+        : (error > 0 ? t("Over by ") : t("Under by ")) +
+          number(Math.abs(error), { style: "percent", maximumFractionDigits: 1 }) + ".";
+      details.push(t("Your estimate: ") + guessText(q) + " · " + difference);
+      details.push(t("Score a point for an estimate within 20%."));
+    }
   } else {
-    strong.textContent = q.ok ? t("Correct!") : t("Answer: ") + answer;
-    msg.textContent =
-      (q.ok
-        ? answer
-        : q.skip
-          ? t("Question skipped.")
-          : t("Your answer: ") + given) +
-      (q.mode === "capital" && q.c.note
-        ? " " + (language === "en" ? q.c.noteEn : q.c.note)
-        : "");
+    if (!q.skip && !q.ok) details.push(t("Your answer: ") + guessText(q));
+    if (q.mode === "capital" && q.c.note)
+      details.push(language === "en" ? q.c.noteEn : q.c.note);
   }
-  f.replaceChildren(strong, msg);
+  $("expectedAnswer").textContent = expected;
+  $("answerDetail").textContent = details.join(" ");
   let streak = 0;
   for (let i = history.length - 1; i >= 0 && history[i].ok; i--) streak++;
-  if (streak >= 2) {
-    const badge = document.createElement("span");
-    badge.className = "streak";
-    badge.textContent = streak + t(" correct in a row!");
-    f.append(badge);
-  }
-  f.hidden = false;
+  $("streak").hidden = streak < 2;
+  $("streak").textContent = streak >= 2 ? streak + t(" correct in a row!") : "";
+  feedback.hidden = false;
   $("next").textContent = t(
     !timer && idx + 1 === questions.length ? "See results" : "Next",
   );
@@ -1299,6 +1304,7 @@ function renderResults() {
   }
 }
 function finish() {
+  playSound("finish");
   pauseTimer();
   idx = questions.length;
   locked = true;
@@ -1325,15 +1331,12 @@ function advance() {
   if (timer && idx === questions.length)
     questions.push(...shuffled(questions.slice(0, timer.poolSize)));
   if (idx === questions.length) finish();
-  else show();
+  else {
+    playSound("next");
+    show();
+  }
 }
 $("next").onclick = advance;
-$("feedback").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.isComposing) {
-    event.preventDefault();
-    advance();
-  }
-});
 $("start").onclick = () => start();
 $("again").onclick = () => start();
 $("retry").onclick = () => {
@@ -1377,6 +1380,7 @@ function refreshLanguage() {
   }
   if (history.length && idx === questions.length) renderResults();
 }
+initSound();
 initLanguages(refreshLanguage);
 if (
   import.meta.env.PROD &&

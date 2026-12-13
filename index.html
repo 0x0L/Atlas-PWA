@@ -19,6 +19,11 @@
       <div id="home">
         <header class="postcard">
           <div class="top-tools">
+            <button type="button" class="sound-control" data-sound aria-label="Sound" aria-pressed="true" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M3 16v-3a9 9 0 0 1 18 0v3 M3 15a2 2 0 0 1 2-2h2v7H5a2 2 0 0 1-2-2z M21 15a2 2 0 0 0-2-2h-2v7h2a2 2 0 0 0 2-2z" />
+              </svg>
+            </button>
             <details id="languageMenu">
               <summary aria-label="Language">
                 <span aria-hidden="true">◎</span> <b id="langCode">FR</b> ▾
@@ -301,8 +306,16 @@
           <span id="progress"></span
           ><span class="score-pill"
             ><span aria-hidden="true">★</span> <span id="score"></span></span
-          ><button type="button" class="menu-link" id="leave">
-            Back to menu
+          >
+          <button type="button" class="sound-control" data-sound aria-label="Sound" aria-pressed="true" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 16v-3a9 9 0 0 1 18 0v3 M3 15a2 2 0 0 1 2-2h2v7H5a2 2 0 0 1-2-2z M21 15a2 2 0 0 0-2-2h-2v7h2a2 2 0 0 0 2-2z" />
+            </svg>
+          </button>
+          <button type="button" class="menu-link" id="leave" aria-label="Back to menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m2 11 10-8 10 8 M5 9v12h5v-7h4v7h5V9" />
+            </svg>
           </button>
         </div>
         <div class="track"><div id="bar"></div></div>
@@ -317,7 +330,7 @@
             xmlns="http://www.w3.org/2000/svg"
             role="img"
             aria-label="Interactive unlabelled map"
-            aria-describedby="mapHelp"
+            aria-describedby="revealKey mapHelp"
             preserveAspectRatio="xMidYMid meet"
           >
             <g id="shapes"></g>
@@ -330,6 +343,7 @@
           </div>
         </div>
         <p id="legend" class="legend">
+          <span id="revealKey" hidden><span id="targetKey"></span><span id="guessKey"></span></span>
           <span id="cityHint" hidden></span
           ><span id="capitalKey" hidden>◆ Capital. </span
           ><span id="mapHelp"></span>
@@ -363,8 +377,16 @@
           <button id="skip">Skip</button>
         </div>
         <div id="correction">
-          <div id="feedback" class="feedback" tabindex="-1" hidden></div>
-          <button type="button" id="next" class="primary" hidden>Next</button>
+          <div id="feedback" class="feedback" role="group" aria-labelledby="verdict" aria-describedby="feedbackBody" hidden>
+            <span id="feedbackIcon" aria-hidden="true"></span>
+            <strong id="verdict"></strong>
+            <div id="feedbackBody">
+              <p id="expectedAnswer"></p>
+              <p id="answerDetail"></p>
+              <span id="streak" class="streak" hidden></span>
+            </div>
+          </div>
+          <button type="button" id="next" class="primary" aria-describedby="verdict feedbackBody" hidden>Next</button>
         </div>
       </section>
       <section id="results" class="card results" hidden>
@@ -373,9 +395,13 @@
         <div class="resultnum" id="total"></div>
         <p id="breakdown"></p>
         <div class="actions">
-          <button id="retry" class="primary">Retry mistakes</button
-          ><button id="again">New game</button
-          ><button id="resultMenu">Back to menu</button>
+          <button id="retry" class="primary">Retry mistakes</button>
+          <button id="again">New game</button>
+          <button type="button" class="menu-link" id="resultMenu" aria-label="Back to menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m2 11 10-8 10 8 M5 9v12h5v-7h4v7h5V9" />
+            </svg>
+          </button>
         </div>
         <h3>Review</h3>
         <div id="review"></div>
