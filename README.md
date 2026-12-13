@@ -4,7 +4,7 @@ Atlas is an installable geography quiz in English and French. Play a fixed round
 
 ## Local development with auto-reload
 
-Use Node.js 24 LTS and npm. From the project directory, install the locked dependencies and start Vite:
+Use Node.js 24 LTS and npm. If you use nvm, run `nvm install` in the project directory to select the version used by CI. Install the locked dependencies and start Vite:
 
 ```sh
 npm ci
@@ -25,9 +25,9 @@ Open the preview URL printed in the terminal. The build creates `dist/`, includi
 
 ## Deploying to GitHub Pages
 
-1. Choose or create a GitHub repository and push the source to its `main` branch.
-2. In **Settings → Pages → Build and deployment**, select **GitHub Actions**.
-3. Run **Deploy Atlas to GitHub Pages** from the **Actions** tab, or push a change to `main`. The workflow runs `npm ci`, tests and the Vite build, then uploads only `dist/`.
+1. For a first push to a new GitHub repository, create an empty repository and set its URL as the remote with `git remote add origin https://github.com/OWNER/REPOSITORY.git`. Replace `OWNER` and `REPOSITORY` with the destination owner and repository name.
+2. Push the local branch with `git push -u origin main`. In **Settings → Pages → Build and deployment**, select **GitHub Actions**.
+3. Run **Deploy Atlas to GitHub Pages** from the **Actions** tab after enabling Pages. Further pushes to `main` trigger it automatically. The workflow runs `npm ci`, tests and the Vite build, then uploads only `dist/`.
 4. Open the HTTPS URL in the deployment environment. Relative asset URLs and a project-scoped service worker support both a domain root and a repository subpath.
 
 ## Installing on iPhone
