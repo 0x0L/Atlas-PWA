@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Atlas — Geography Quiz</title>
+    <link rel="stylesheet" href="./src/style.css" />
+    <meta name="theme-color" content="#284aa4" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Atlas" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+  </head>
+  <body>
+    <main>
+      <div id="home">
+        <header class="postcard">
+          <div class="top-tools">
+            <details id="languageMenu">
+              <summary aria-label="Language">
+                <span aria-hidden="true">◎</span> <b id="langCode">FR</b> ▾
+              </summary>
+              <div class="lang-list" role="group" aria-label="Language">
+                <button type="button" lang="fr" data-lang="fr">Français</button
+                ><button type="button" lang="en" data-lang="en">English</button>
+              </div>
+            </details>
+          </div>
+          <div class="postcard-copy">
+            <div class="eyebrow">Geography quiz</div>
+            <h1>Atlas<span aria-hidden="true">.</span></h1>
+          </div>
+          <div class="compass-art" aria-hidden="true">
+            <i class="spark s1"></i><i class="spark s2"></i
+            ><i class="spark s3"></i>
+            <div class="compass"><i class="needle"></i></div>
+          </div>
+        </header>
+        <section class="card settings">
+          <fieldset id="mode" aria-describedby="modeDescription">
+            <legend>Choose a game mode</legend>
+            <div class="mode-grid">
+              <label class="mode-tile"
+                ><input type="radio" name="mode" value="mix" checked /><span
+                  class="mode-face"
+                  ><span class="mode-icon" aria-hidden="true"
+                    ><svg viewBox="0 0 24 24" focusable="false">
+                      <rect
+                        x="3"
+                        y="3"
+                        width="18"
+                        height="18"
+                        rx="4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      />
+                      <g fill="currentColor">
+                        <circle cx="8" cy="8" r="1.5" />
+                        <circle cx="16" cy="8" r="1.5" />
+                        <circle cx="12" cy="12" r="1.5" />
+                        <circle cx="8" cy="16" r="1.5" />
+                        <circle cx="16" cy="16" r="1.5" />
+                      </g></svg></span
+                  >Mixed</span
+                ></label
+              >
+              <label class="mode-tile"
+                ><input type="radio" name="mode" value="name" /><span
+                  class="mode-face"
+                  ><span class="mode-icon" aria-hidden="true"
+                    ><svg viewBox="0 0 24 24" focusable="false">
+                      <path
+                        d="M7.4 8.3c0-2.7 2-4.4 4.7-4.4 2.8 0 4.5 1.6 4.5 4 0 3.7-4.6 4-4.6 7.1"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.8"
+                        stroke-linecap="round"
+                      />
+                      <circle
+                        cx="12"
+                        cy="19.8"
+                        r="1.7"
+                        fill="currentColor"
+                      /></svg></span
+                  >Name the country</span
+                ></label
+              >
+              <label class="mode-tile"
+                ><input type="radio" name="mode" value="click" /><span
+                  class="mode-face"
+                  ><span class="mode-icon" aria-hidden="true"
+                    ><svg viewBox="0 0 24 24" focusable="false">
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      >
+                        <circle cx="12" cy="12" r="6.8" />
+                        <path d="M12 2.5v4m0 11v4M2.5 12h4m11 0h4" />
+                      </g>
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="1.7"
+                        fill="currentColor"
+                      /></svg></span
+                  >Locate the country</span
+                ></label
+              >
+              <label class="mode-tile"
+                ><input type="radio" name="mode" value="capital" /><span
+                  class="mode-face"
+                  ><span class="mode-icon" aria-hidden="true"
+                    ><svg viewBox="0 0 24 24" focusable="false">
+                      <path
+                        d="m12 2.8 3.1 6.1 6.8 1-4.95 4.85 1.17 6.45L12 18l-6.12 3.2 1.17-6.45-4.95-4.85 6.8-1Z"
+                        fill="currentColor"
+                      /></svg></span
+                  >Capitals</span
+                ></label
+              >
+              <label class="mode-tile"
+                ><input type="radio" name="mode" value="city" /><span
+                  class="mode-face"
+                  ><span class="mode-icon" aria-hidden="true"
+                    ><svg viewBox="0 0 24 24" focusable="false">
+                      <path
+                        d="M4.6 20.5v-17"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.1"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M4.6 4.3c5.8-3.1 9.5 2.8 15.8.1L18 9l2.4 4.2c-6.2 2.7-10.4-3-15.8.1Z"
+                        fill="currentColor"
+                      /></svg></span
+                  >Cities</span
+                ></label
+              >
+              <label class="mode-tile"
+                ><input type="radio" name="mode" value="population" /><span
+                  class="mode-face"
+                  ><span class="mode-icon" aria-hidden="true"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      focusable="false"
+                    >
+                      <circle cx="8" cy="7" r="3" />
+                      <circle cx="17" cy="8" r="2.5" />
+                      <path
+                        d="M2 20v-3a6 6 0 0 1 12 0v3Zm14 0v-3a8 8 0 0 0-1.6-4.8A5 5 0 0 1 22 17v3Z"
+                      /></svg></span
+                  >Population</span
+                ></label
+              >
+            </div>
+          </fieldset>
+          <p id="modeDescription" aria-live="polite"></p>
+          <div class="settings-row">
+            <label id="formatLabel"
+              >Answers<select id="format">
+                <option value="0">Type an answer</option>
+                <option value="5">5 choices</option>
+                <option value="10">10 choices</option>
+              </select></label
+            ><label
+              >Region<select id="region">
+                <option value="World">World</option>
+                <option value="Europe">Europe</option>
+                <option value="Africa">Africa</option>
+                <option value="Asia">Asia</option>
+                <option value="North America">North America</option>
+                <option value="South America">South America</option>
+                <option value="Oceania">Oceania</option>
+              </select></label
+            ><label
+              >Round length<select id="count">
+                <option value="10">10 questions</option>
+                <option value="20" selected>20 questions</option>
+                <option value="50">50 questions</option>
+                <option value="timed">60-second challenge</option>
+              </select></label
+            >
+            <div class="game-actions">
+              <button id="resume" hidden>Resume game</button>
+              <button id="start" class="primary play">
+                <span aria-hidden="true">▶</span> Play
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="card" id="study">
+          <h2>My review list</h2>
+          <p id="reviewCount"></p>
+          <button id="weak" hidden>Practise my mistakes</button>
+          <details id="reviewDetails" hidden>
+            <summary>Questions to practise</summary>
+            <ul id="weakList"></ul>
+            <button id="clearReviews">Clear review list</button>
+          </details>
+        </section>
+        <section class="card statistics" aria-labelledby="statisticsTitle">
+          <h2 id="statisticsTitle">Statistics</h2>
+          <p>Totals on this device</p>
+          <dl class="stat-totals">
+            <div>
+              <dt>Questions played</dt>
+              <dd id="statPlayed">0</dd>
+            </div>
+            <div>
+              <dt>Correct answers</dt>
+              <dd id="statCorrect">0</dd>
+            </div>
+            <div>
+              <dt>Accuracy</dt>
+              <dd id="statAccuracy">—</dd>
+            </div>
+          </dl>
+          <details id="modeStats" hidden>
+            <summary id="modeStatsTitle">By game mode</summary>
+            <table aria-labelledby="modeStatsTitle">
+              <thead>
+                <tr>
+                  <th scope="col">Mode</th>
+                  <th scope="col">Correct / played</th>
+                  <th scope="col">Accuracy</th>
+                </tr>
+              </thead>
+              <tbody id="modeStatsRows"></tbody>
+            </table>
+          </details>
+          <button type="button" id="clearStatistics" disabled>
+            Clear statistics
+          </button>
+        </section>
+        <p id="offlineStatus" role="status">Preparing offline play…</p>
+        <div
+          id="scriptwarning"
+          style="
+            background: #fff3d8;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+          "
+        >
+          Enable JavaScript in your browser to play Atlas.
+        </div>
+        <footer>
+          <details id="installHelp">
+            <summary>Install Atlas on iPhone</summary>
+            <p>
+              In Safari, tap Share, then Add to Home Screen. Turn on Open as Web
+              App if available, then tap Add. Open Atlas once while online to
+              play offline.
+            </p>
+          </details>
+          <details>
+            <summary>Map, coverage and sources</summary>
+            <p>
+              Population estimates for 1 July 2023 are from the
+              <a href="https://nationsinquiry.com/datasets/population/2023"
+                >Nations Inquiry 2023 dataset</a
+              >, based on the
+              <a href="https://population.un.org/wpp/"
+                >United Nations World Population Prospects 2024</a
+              >.
+            </p>
+            <p>
+              Capital coordinates from
+              <a
+                href="https://github.com/iliyaj/country-data/blob/main/data/country-capital.csv"
+                >country-data</a
+              >
+              and GeoNames. Other cities from
+              <a href="https://simplemaps.com/data/world-cities">Simplemaps</a>.
+              Natural Earth map <span id="mapSource">1:110 000 000</span>,
+              public domain, with simplified boundaries. Includes the 193 UN
+              member states, Palestine, Vatican City, Kosovo and Taiwan. Dots
+              mark small states. Answers allow common variants and minor
+              spelling errors. Feedback explains special capital arrangements.
+            </p>
+            <p>
+              Equatorial Guinea:
+              <a
+                href="https://www.guineaecuatorialpress.com/noticias/decreto_ley_por_el_que_se_declara_la_ciudad_de_la_paz_djibloho_capital_de_la_republica_de_guinea_ecuatorial"
+                >decree of 2 January 2026</a
+              >. Indonesia: Jakarta until a transfer decree takes effect.
+            </p>
+          </details>
+        </footer>
+      </div>
+      <section id="game" class="card" hidden>
+        <div class="stats">
+          <span id="progress"></span
+          ><span class="score-pill"
+            ><span aria-hidden="true">★</span> <span id="score"></span></span
+          ><button type="button" class="menu-link" id="leave">
+            Back to menu
+          </button>
+        </div>
+        <div class="track"><div id="bar"></div></div>
+        <div class="prompt">
+          <div class="eyebrow" id="kind"></div>
+          <h2 id="question" aria-live="polite">World map</h2>
+        </div>
+        <div class="mapbox" id="mapbox">
+          <svg
+            id="map"
+            viewBox="-180 -84 360 144"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Interactive unlabelled map"
+            aria-describedby="mapHelp"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <g id="shapes"></g>
+            <g id="capitalMarkers" aria-hidden="true" display="none"></g>
+          </svg>
+          <div class="mapcontrols">
+            <button id="zin" aria-label="Zoom in">+</button
+            ><button id="zout" aria-label="Zoom out">−</button
+            ><button id="reset" aria-label="Recenter">⌂</button>
+          </div>
+        </div>
+        <p id="legend" class="legend">
+          <span id="cityHint" hidden></span
+          ><span id="capitalKey" hidden>◆ Capital. </span
+          ><span id="mapHelp"></span>
+        </p>
+        <p id="populationHint" class="legend" hidden>
+          Score a point for an estimate within 20%.
+        </p>
+        <p class="legend" id="placementStatus" role="status" hidden></p>
+        <div id="choices" role="group" aria-labelledby="question" hidden></div>
+        <div class="actions" id="answerActions">
+          <button id="confirmPlace" class="primary" hidden>
+            Confirm location
+          </button>
+          <form id="answerform">
+            <input
+              id="answer"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="Your answer"
+              aria-label="Your answer"
+              aria-describedby="question"
+            /><select id="populationUnit" aria-label="Population unit" hidden>
+              <option value="1" selected>people</option>
+              <option value="1000">thousands</option>
+              <option value="1000000">millions</option>
+              <option value="1000000000">billions</option></select
+            ><button class="primary" type="submit">Submit</button>
+          </form>
+          <button id="skip">Skip</button>
+        </div>
+        <div id="correction">
+          <div id="feedback" class="feedback" tabindex="-1" hidden></div>
+          <button type="button" id="next" class="primary" hidden>Next</button>
+        </div>
+      </section>
+      <section id="results" class="card results" hidden>
+        <div class="eyebrow">Game summary</div>
+        <h2 id="resultTitle" tabindex="-1">Results</h2>
+        <div class="resultnum" id="total"></div>
+        <p id="breakdown"></p>
+        <div class="actions">
+          <button id="retry" class="primary">Retry mistakes</button
+          ><button id="again">New game</button
+          ><button id="resultMenu">Back to menu</button>
+        </div>
+        <h3>Review</h3>
+        <div id="review"></div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
