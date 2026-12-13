@@ -1,5 +1,7 @@
 # Atlas
 
+[Play Atlas online](https://0x0l.github.io/Atlas-PWA/)
+
 Atlas is an installable geography quiz in English and French. Play a fixed round or a 60-second challenge. Returning to the menu pauses the countdown. The app ships with its questions and a playable world map. It stores review items, quiz statistics and language preferences on the device. You can reset statistics and keep your review list. Production hosting only needs static files.
 
 ## Local development with auto-reload
