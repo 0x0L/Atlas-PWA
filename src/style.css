@@ -869,7 +869,7 @@ input {
   font-weight: 700;
   color: var(--blue);
 }
-#installHelp {
+.install-help {
   margin-bottom: 8px;
 }
 @media (max-width: 600px) {
