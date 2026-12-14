@@ -529,6 +529,8 @@ function resetView() {
 }
 function zoom(f, anchor) {
   if (!view) return;
+  // Releasing a pointer held during a zoom must not select a country or place a pin.
+  if (gesture) gesture.moved = true;
   manualView = true;
   let [x, y, w, h] = view,
     nw = Math.max(0.18, Math.min(base[2] * 2, w * f)),
@@ -552,7 +554,18 @@ svg.addEventListener(
   (e) => {
     if (!mapQuestion(questions[idx]?.mode) && !e.ctrlKey) return;
     e.preventDefault();
-    zoom(e.deltaY < 0 ? 0.8 : 1.25, worldPoint(e.clientX, e.clientY));
+    const rect = svg.getBoundingClientRect();
+    const unit = e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? rect.height
+      : e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+    if (e.ctrlKey) {
+      zoom(Math.exp(e.deltaY * unit * 0.01), worldPoint(e.clientX, e.clientY));
+      return;
+    }
+    if (gesture) gesture.moved = true;
+    manualView = true;
+    view[0] += e.deltaX * unit * view[2] / rect.width;
+    view[1] += e.deltaY * unit * view[3] / rect.height;
+    draw();
   },
   { passive: false },
 );
@@ -626,6 +639,9 @@ function pointerEnd(e, cancel) {
 }
 svg.addEventListener("pointerup", (e) => pointerEnd(e, false));
 svg.addEventListener("pointercancel", (e) => pointerEnd(e, true));
+svg.addEventListener("lostpointercapture", (e) => {
+  if (e.target === svg) pointerEnd(e, true);
+});
 window.addEventListener("resize", () => {
   if (!$("game").hidden && view) {
     if (!manualView) {

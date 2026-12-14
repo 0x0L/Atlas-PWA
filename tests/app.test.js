@@ -283,10 +283,32 @@ test("country taps change the selection and only confirmation scores it", (t) =>
   assert.ok(italy.classList.contains("target"));
   assert.equal(confirm.disabled, false);
   pointer(france, "pointerdown", 110);
+  map.dispatchEvent(new window.WheelEvent("wheel", {
+    bubbles: true, cancelable: true, clientX: 110, clientY: 100, deltaY: -120, ctrlKey: true,
+  }));
+  pointer(map, "pointerup", 110);
+  assert.ok(italy.classList.contains("target"), "a wheel zoom must preserve the selection");
+  pointer(france, "pointerdown", 110);
+  get("zin").click();
+  pointer(map, "pointerup", 110);
+  assert.ok(italy.classList.contains("target"), "a zoom button must preserve the selection");
+  const widthBeforePinch = Number(map.getAttribute("viewBox").split(" ")[2]);
+  pointer(france, "pointerdown", 110);
   pointer(france, "pointerdown", 135, 2);
   pointer(map, "pointermove", 145, 2);
   pointer(map, "pointerup", 145, 2);
   pointer(map, "pointerup", 110);
+  assert.ok(Number(map.getAttribute("viewBox").split(" ")[2]) < widthBeforePinch);
+  assert.ok(italy.classList.contains("target"));
+  pointer(map, "pointerdown", 100);
+  pointer(map, "pointerdown", 150, 2);
+  pointer(map, "lostpointercapture", 150, 2);
+  const beforeDrag = map.getAttribute("viewBox").split(" ").map(Number);
+  pointer(map, "pointermove", 120);
+  pointer(map, "pointerup", 120);
+  const afterDrag = map.getAttribute("viewBox").split(" ").map(Number);
+  assert.ok(afterDrag[0] < beforeDrag[0]);
+  assert.equal(afterDrag[2], beforeDrag[2], "dragging with one finger must preserve the scale");
   assert.ok(italy.classList.contains("target"));
   pointer(france, "pointerdown", 100);
   pointer(map, "pointerup", 100);
@@ -299,6 +321,30 @@ test("country taps change the selection and only confirmation scores it", (t) =>
   assert.equal(document.activeElement, get("next"));
   assert.match(get("feedback").textContent, /Correct!/);
   assert.match(get("score").textContent, /1 \/ 1/);
+});
+
+test("scrolling pans the map while a trackpad pinch zooms at the pointer", (t) => {
+  const { get, window } = launch(t, { "FRA:click": legacyMiss });
+  get("weak").click();
+  const map = get("map");
+  const frame = () => map.getAttribute("viewBox").split(" ").map(Number);
+  const wheel = (options) => map.dispatchEvent(new window.WheelEvent("wheel", {
+    bubbles: true, cancelable: true, clientX: 90, clientY: 65, ...options,
+  }));
+  const [x, y, w, h] = frame();
+  wheel({ deltaX: 36 });
+  wheel({ deltaY: 26 });
+  const [left, top, width, height] = frame();
+  assert.equal(width, w);
+  assert.equal(height, h);
+  assert.equal(left, x + w / 10);
+  assert.equal(top, y + h / 10);
+  wheel({ deltaY: -12, ctrlKey: true });
+  const [zx, zy, zw, zh] = frame();
+  assert.ok(zw < width);
+  assert.ok(Math.abs((zx + zw / 4) - (left + width / 4)) < 1e-8);
+  assert.ok(Math.abs((zy + zh / 4) - (top + height / 4)) < 1e-8);
+  assert.equal(get("confirmPlace").disabled, true);
 });
 
 test("confirming a wrong country frames both markers across the date line, including after recentering", (t) => {
