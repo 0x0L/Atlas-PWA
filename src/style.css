@@ -513,6 +513,24 @@ a {
 #map:active {
   cursor: grabbing;
 }
+.map-tap-label {
+  display: block;
+}
+.haptic-button {
+  position: relative;
+  display: inline-grid;
+}
+.haptic-button:has(> button[hidden]) {
+  display: none;
+}
+.haptic-button > label {
+  position: absolute;
+  inset: 0;
+  touch-action: manipulation;
+}
+.haptic-button:has(> button:disabled) > label {
+  pointer-events: none;
+}
 .land {
   fill: var(--land);
   stroke: #809694;
@@ -840,7 +858,8 @@ input {
   form {
     flex-basis: 100%;
   }
-  .actions > button:not(.menu-link) {
+  .actions > button:not(.menu-link),
+  .actions > .haptic-button {
     flex: 1;
   }
   .mapcontrols button {

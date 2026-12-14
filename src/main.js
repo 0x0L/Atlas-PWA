@@ -1,6 +1,7 @@
 import { language, t, number, initLanguages, descriptions } from "./i18n.js";
 import DATA from "./data.json";
 import { initSound, playSound } from "./sound.js";
+import { initTapHaptics } from "./haptics.js";
 import {
   normalize,
   terms,
@@ -452,6 +453,9 @@ function confirmPosition() {
     $("placementStatus").textContent = t("No country here. Move the marker.");
 }
 $("confirmPlace").onclick = confirmPosition;
+const enableButtonTap = initTapHaptics(svg, () => history.at(-1));
+enableButtonTap($("confirmPlace"));
+enableButtonTap($("answerform").querySelector("button"));
 svg.addEventListener("keydown", (e) => {
   if (locked || !mapQuestion(questions[idx]?.mode)) return;
   if (e.key === "Enter" || e.key === " ") {
@@ -992,7 +996,7 @@ function focusGameControl() {
     : !$("answerform").hidden
       ? $("answer")
       : !$("choices").hidden
-        ? $("choices").firstElementChild
+        ? $("choices").querySelector("button")
         : svg;
   control.focus({ preventScroll: true });
   if (locked) $("correction").scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -1044,6 +1048,7 @@ function show() {
       button.textContent = optionText(label, mode);
       button.onclick = () => respond(label);
       choices.append(button);
+      enableButtonTap(button);
     }
   }
   $("answerActions").hidden = false;
@@ -1373,7 +1378,7 @@ function refreshLanguage() {
     renderQuestionText();
     update();
     $("answer").setCustomValidity("");
-    for (const button of $("choices").children)
+    for (const button of $("choices").querySelectorAll("button"))
       button.textContent = optionText(button.value, questions[idx].mode);
     if (locked) renderFeedback(history.at(-1));
     else if (pendingPosition) placeAt(pendingPosition[0], -pendingPosition[1]);

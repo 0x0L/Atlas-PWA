@@ -445,6 +445,61 @@ test("population feedback distinguishes an accepted estimate, a miss and a skip"
     else assert.match(get("answerDetail").textContent, /Ton estimation.*20 %/);
   }
 });
+function enableTouchSwitch(window) {
+  Object.defineProperty(window.navigator, "maxTouchPoints", { value: 5 });
+  Object.defineProperty(window.HTMLInputElement.prototype, "switch", { value: false });
+}
+test("a touch switch activates once per incorrect answer button tap", (t) => {
+  for (const format of [0, 5]) {
+    for (const action of ["correct", "incorrect", "skipped"]) {
+      const { get, document } = launch(t, {
+        "FRA:capital": { ...legacyMiss, pending: [format] },
+      }, "fr", enableTouchSwitch);
+      get("weak").click();
+      const control = get("answerHaptic");
+      if (action === "skipped") {
+        get("skip").click();
+      } else {
+        let button;
+        if (format) {
+          const options = [...get("choices").querySelectorAll("button")];
+          assert.equal(document.activeElement, options[0]);
+          document.querySelector('[data-lang="en"]').click();
+          button = options.find(option => (option.value === "Paris") === (action === "correct"));
+        } else {
+          button = get("answerform").querySelector("button");
+          button.nextElementSibling.click();
+          assert.ok(get("feedback").hidden);
+          assert.equal(control.checked, false);
+          get("answer").value = action === "correct" ? "Paris" : "Rome";
+        }
+        button.nextElementSibling.click();
+        button.nextElementSibling.click();
+      }
+      assert.equal(get("feedback").dataset.outcome, action);
+      assert.equal(control.checked, action === "incorrect");
+      assert.equal(document.activeElement, get("next"));
+    }
+  }
+});
+test("the switch follows a missed map tap and ignores gestures on the revealed map", t => {
+  const { get, window } = launch(t, { "FRA:click": legacyMiss }, "fr", enableTouchSwitch);
+  get("weak").click();
+  const map = get("map");
+  map.setPointerCapture = () => {};
+  const tap = target => {
+    for (const type of ["pointerdown", "pointerup", "click"]) {
+      target.dispatchEvent(new window.MouseEvent(type, { bubbles: true, cancelable: true }));
+    }
+  };
+  tap(map);
+  assert.equal(get("answerHaptic").checked, false);
+  tap(map.querySelector('[data-id="ITA"]'));
+  assert.equal(get("feedback").dataset.outcome, "incorrect");
+  assert.equal(get("answerHaptic").checked, true);
+  tap(map);
+  assert.equal(get("answerHaptic").checked, true);
+});
 test("the production worker precaches all assets and serves offline requests at a project subpath", async () => {
   const listeners = {};
   const stored = new Set();
