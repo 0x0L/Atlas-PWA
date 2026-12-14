@@ -5,6 +5,9 @@ import { resolve, join } from "node:path";
 
 export default defineConfig({
   base: "./",
+  define: {
+    "import.meta.env.VITE_BUILD_ID": JSON.stringify(process.env.GITHUB_SHA?.slice(0, 7) || "local"),
+  },
   server: { port: 5500, strictPort: true },
   plugins: [
     {

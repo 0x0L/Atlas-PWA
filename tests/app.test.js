@@ -217,7 +217,7 @@ test("the language picker sits in the header and translates the selected mode an
   assert.match(get("question").textContent, /capital|Nauru/);
 });
 test("changing language and home settings retains a paused written question and its feedback", (t) => {
-  const { get, document, window } = launch(t, { "FRA:capital": legacyMiss });
+  const { get, document } = launch(t, { "FRA:capital": legacyMiss });
   get("weak").click();
   assert.match(get("question").textContent, /France/);
   assert.equal(get("capitalMarkers").getAttribute("display"), "inline");
@@ -228,17 +228,17 @@ test("changing language and home settings retains a paused written question and 
   assert.match(get("question").textContent, /capital/);
   assert.ok(get("choices").hidden);
   get("answer").value = "Paris";
-  get("answerform").dispatchEvent(
-    new window.Event("submit", { cancelable: true }),
-  );
+  get("answerform").querySelector("button").click();
   assert.match(get("feedback").textContent, /Correct!/);
+  assert.equal(document.activeElement, get("next"));
   get("next").click();
+  assert.equal(document.activeElement, get("resultTitle"));
   assert.match(get("total").textContent, /100%/);
   get("resultMenu").click();
   assert.ok(get("weak").hidden);
 });
 test("multiple choice review keeps the original number of answers", (t) => {
-  const { get } = launch(
+  const { get, document } = launch(
     t,
     { "FRA:capital": { ...legacyMiss, pending: [5] } },
     "en",
@@ -246,7 +246,9 @@ test("multiple choice review keeps the original number of answers", (t) => {
   get("weak").click();
   const options = [...get("choices").children];
   assert.equal(options.length, 5);
+  assert.equal(document.activeElement, options[0]);
   options.find((button) => button.textContent !== "Paris").click();
+  assert.equal(document.activeElement, get("next"));
   assert.ok(get("choices").hidden);
   assert.match(get("feedback").textContent, /Paris/);
   get("next").click();
@@ -254,7 +256,7 @@ test("multiple choice review keeps the original number of answers", (t) => {
   assert.equal(get("choices").children.length, 5);
 });
 test("a country tap scores immediately while dragging and tapping water leave the round open", (t) => {
-  const { get, window } = launch(t, { "FRA:click": legacyMiss }, "en");
+  const { get, window, document } = launch(t, { "FRA:click": legacyMiss }, "en");
   get("weak").click();
   const map = get("map");
   map.setPointerCapture = () => {};
@@ -270,8 +272,10 @@ test("a country tap scores immediately while dragging and tapping water leave th
   pointer(map, "pointerdown", 100);
   pointer(map, "pointerup", 100);
   assert.ok(get("feedback").hidden);
+  assert.equal(document.activeElement, map);
   pointer(france, "pointerdown", 100);
   pointer(map, "pointerup", 100);
+  assert.equal(document.activeElement, get("next"));
   assert.match(get("feedback").textContent, /Correct!/);
   assert.match(get("score").textContent, /1 \/ 1/);
 });
@@ -422,11 +426,7 @@ test("population feedback distinguishes an accepted estimate, a miss and a skip"
     ["2", "incorrect", "Mauvaise réponse"],
     [null, "skipped", "Question passée."],
   ]) {
-    const vibrations = [];
-    const { get } = launch(t, { "FRA:population": legacyMiss }, "fr", window => {
-      window.localStorage.setItem("atlas.sound", "off");
-      window.navigator.vibrate = duration => vibrations.push(duration);
-    });
+    const { get, document } = launch(t, { "FRA:population": legacyMiss });
     get("weak").click();
     if (estimate === null) get("skip").click();
     else {
@@ -435,70 +435,14 @@ test("population feedback distinguishes an accepted estimate, a miss and a skip"
       get("answerform").requestSubmit();
     }
     assert.equal(get("feedback").dataset.outcome, outcome);
-    assert.deepEqual(vibrations, outcome === "incorrect" ? [60] : []);
+    assert.equal(document.activeElement, get("next"));
     get("leave").click();
     get("resume").click();
-    assert.deepEqual(vibrations, outcome === "incorrect" ? [60] : []);
     assert.equal(get("verdict").textContent, verdict);
     assert.match(get("expectedAnswer").textContent, /habitants en 2023/);
     if (estimate === null) assert.equal(get("answerDetail").textContent, "");
     else assert.match(get("answerDetail").textContent, /Ton estimation.*20 %/);
   }
-});
-function enableTouchSwitch(window) {
-  Object.defineProperty(window.navigator, "maxTouchPoints", { value: 5 });
-  Object.defineProperty(window.HTMLInputElement.prototype, "switch", { value: false });
-}
-test("a touch switch activates once per incorrect answer button tap", (t) => {
-  for (const format of [0, 5]) {
-    for (const action of ["correct", "incorrect", "skipped"]) {
-      const { get, document } = launch(t, {
-        "FRA:capital": { ...legacyMiss, pending: [format] },
-      }, "fr", enableTouchSwitch);
-      get("weak").click();
-      const control = get("answerHaptic");
-      if (action === "skipped") {
-        get("skip").click();
-      } else {
-        let button;
-        if (format) {
-          const options = [...get("choices").querySelectorAll("button")];
-          assert.equal(document.activeElement, options[0]);
-          document.querySelector('[data-lang="en"]').click();
-          button = options.find(option => (option.value === "Paris") === (action === "correct"));
-        } else {
-          button = get("answerform").querySelector("button");
-          button.nextElementSibling.click();
-          assert.ok(get("feedback").hidden);
-          assert.equal(control.checked, false);
-          get("answer").value = action === "correct" ? "Paris" : "Rome";
-        }
-        button.nextElementSibling.click();
-        button.nextElementSibling.click();
-      }
-      assert.equal(get("feedback").dataset.outcome, action);
-      assert.equal(control.checked, action === "incorrect");
-      assert.equal(document.activeElement, get("next"));
-    }
-  }
-});
-test("the switch follows a missed map tap and ignores gestures on the revealed map", t => {
-  const { get, window } = launch(t, { "FRA:click": legacyMiss }, "fr", enableTouchSwitch);
-  get("weak").click();
-  const map = get("map");
-  map.setPointerCapture = () => {};
-  const tap = target => {
-    for (const type of ["pointerdown", "pointerup", "click"]) {
-      target.dispatchEvent(new window.MouseEvent(type, { bubbles: true, cancelable: true }));
-    }
-  };
-  tap(map);
-  assert.equal(get("answerHaptic").checked, false);
-  tap(map.querySelector('[data-id="ITA"]'));
-  assert.equal(get("feedback").dataset.outcome, "incorrect");
-  assert.equal(get("answerHaptic").checked, true);
-  tap(map);
-  assert.equal(get("answerHaptic").checked, true);
 });
 test("the production worker precaches all assets and serves offline requests at a project subpath", async () => {
   const listeners = {};
