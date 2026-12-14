@@ -75,7 +75,7 @@ export function initLanguages(onChange) {
 export const descriptions = {
   mix: "Switch between countries, capitals, cities and population estimates.",
   name: "Identify the country highlighted on the map.",
-  click: "Tap the requested country on the map.",
+  click: "Select the requested country on the map, then confirm.",
   capital: "Name the capital of the country shown. The diamond marks the city.",
   city: "Place the city on the map. Come within {radius} km to score.",
   population: "Estimate how many people lived in the country in 2023.",

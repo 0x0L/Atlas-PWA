@@ -362,6 +362,7 @@ const radiusRing = el("ellipse", {
 pinLayer.append(radiusRing, pin);
 svg.append(pinLayer);
 let pendingPosition = null;
+let pendingCountry = null;
 
 function drawPin(scale) {
   pinLayer.setAttribute(
@@ -384,8 +385,13 @@ function drawPin(scale) {
   );
 }
 
-function placeAt(x, y) {
+function placeAt(x, y, countryId = null) {
   if (Math.abs(y) > 90) return;
+  if (pendingCountry !== countryId) {
+    for (const node of nodes.get(pendingCountry) || []) node.classList.remove("target");
+    pendingCountry = countryId;
+    if (countryId) paint(countryId, "target");
+  }
   pendingPosition = [x, -y];
   $("confirmPlace").disabled = false;
   const lon = ((((x + 180) % 360) + 360) % 360) - 180;
@@ -406,6 +412,10 @@ function confirmPosition() {
   if (locked || !pendingPosition) return;
   if (questions[idx].mode === "city") {
     respond(pendingPosition);
+    return;
+  }
+  if (pendingCountry) {
+    respond(pendingCountry);
     return;
   }
   const rect = svg.getBoundingClientRect();
@@ -605,10 +615,8 @@ function pointerEnd(e, cancel) {
     placeAt(...worldPoint(e.clientX, e.clientY));
   } else if (questions[idx].mode === "click") {
     if (p.id) {
-      const [x, y] = worldPoint(p.x, p.y);
-      pendingPosition = [x, -y];
-      respond(p.id);
-    } else {
+      placeAt(...worldPoint(p.x, p.y), p.id);
+    } else if (!pendingPosition) {
       $("placementStatus").hidden = false;
       $("placementStatus").textContent = t(
         "Tap a country or its dot on the map.",
@@ -973,7 +981,7 @@ function renderQuestionText() {
     locked
       ? "Zoom in to explore the correct location."
       : mode === "click"
-        ? "Tap a country or its dot to answer. Use the arrow keys and Enter on a keyboard."
+        ? "Tap a country or its dot, then confirm. Tap another country to change your choice. On a keyboard, use the arrow keys and Enter."
         : mode === "city"
           ? "Place the marker, then confirm. Drag to pan. On a keyboard use the arrow keys and Enter."
           : "Use + and − to zoom.",
@@ -1001,6 +1009,7 @@ function show() {
   locked = false;
   mapReveal = null;
   pendingPosition = null;
+  pendingCountry = null;
   const { c, mode } = questions[idx];
   const choiceCount = questions[idx].format;
   const typing = !mapQuestion(mode) && !choiceCount;
@@ -1015,7 +1024,7 @@ function show() {
   svg.setAttribute("tabindex", interactive ? "0" : "-1");
   svg.setAttribute("role", interactive ? "application" : "img");
   svg.classList.toggle("read-map", !interactive);
-  $("confirmPlace").hidden = mode !== "city";
+  $("confirmPlace").hidden = !interactive;
   $("confirmPlace").disabled = true;
   $("placementStatus").hidden = true;
   clearPaint();
@@ -1374,7 +1383,7 @@ function refreshLanguage() {
     for (const button of $("choices").children)
       button.textContent = optionText(button.value, questions[idx].mode);
     if (locked) renderFeedback(history.at(-1));
-    else if (pendingPosition) placeAt(pendingPosition[0], -pendingPosition[1]);
+    else if (pendingPosition) placeAt(pendingPosition[0], -pendingPosition[1], pendingCountry);
   }
   if (history.length && idx === questions.length) renderResults();
 }

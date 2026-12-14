@@ -255,32 +255,53 @@ test("multiple choice review keeps the original number of answers", (t) => {
   get("retry").click();
   assert.equal(get("choices").children.length, 5);
 });
-test("a country tap scores immediately while dragging and tapping water leave the round open", (t) => {
+test("country taps change the selection and only confirmation scores it", (t) => {
   const { get, window, document } = launch(t, { "FRA:click": legacyMiss }, "en");
   get("weak").click();
   const map = get("map");
   map.setPointerCapture = () => {};
   const france = map.querySelector('path[data-id="FRA"]');
-  const pointer = (node, type, x) =>
-    node.dispatchEvent(
+  const italy = map.querySelector('path[data-id="ITA"]');
+  const confirm = get("confirmPlace");
+  const pointer = (node, type, x, pointerId = 1) =>
+    node.dispatchEvent(Object.assign(
       new window.MouseEvent(type, { bubbles: true, clientX: x, clientY: 100 }),
-    );
-  assert.ok(get("confirmPlace").hidden);
+      { pointerId },
+    ));
+  assert.equal(confirm.hidden, false);
+  assert.equal(confirm.disabled, true);
   pointer(france, "pointerdown", 100);
   pointer(map, "pointermove", 145);
   pointer(map, "pointerup", 145);
   pointer(map, "pointerdown", 100);
   pointer(map, "pointerup", 100);
   assert.ok(get("feedback").hidden);
+  assert.equal(confirm.disabled, true);
   assert.equal(document.activeElement, map);
+  pointer(italy, "pointerdown", 100);
+  pointer(map, "pointerup", 100);
+  assert.ok(italy.classList.contains("target"));
+  assert.equal(confirm.disabled, false);
+  pointer(france, "pointerdown", 110);
+  pointer(france, "pointerdown", 135, 2);
+  pointer(map, "pointermove", 145, 2);
+  pointer(map, "pointerup", 145, 2);
+  pointer(map, "pointerup", 110);
+  assert.ok(italy.classList.contains("target"));
   pointer(france, "pointerdown", 100);
   pointer(map, "pointerup", 100);
+  assert.ok(france.classList.contains("target"));
+  assert.equal(italy.classList.contains("target"), false);
+  get("zin").click();
+  assert.ok(get("feedback").hidden);
+  assert.match(get("score").textContent, /0 \/ 0/);
+  confirm.click();
   assert.equal(document.activeElement, get("next"));
   assert.match(get("feedback").textContent, /Correct!/);
   assert.match(get("score").textContent, /1 \/ 1/);
 });
 
-test("a missed country tap frames both markers across the date line, including after recentering", (t) => {
+test("confirming a wrong country frames both markers across the date line, including after recentering", (t) => {
   const { get, window } = launch(t, { "FJI:click": legacyMiss }, "en");
   get("weak").click();
   const map = get("map");
@@ -296,6 +317,8 @@ test("a missed country tap frames both markers across the date line, including a
       clientY: ((mapY - y) / height) * 260,
     }));
   }
+  assert.ok(get("feedback").hidden);
+  get("confirmPlace").click();
   assert.ok(samoa.classList.contains("wrong"));
   assert.ok(map.querySelector('[data-id="FJI"].correct'));
   assert.match(get("targetKey").textContent, /Fiji/);
