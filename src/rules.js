@@ -38,6 +38,16 @@ export const terms = (c, mode) =>
     ? [c.name, c.nameEn, ...c.na].filter(Boolean)
     : [c.capital, c.capitalEn, ...c.ca].filter(Boolean);
 
+// A correction should only identify a place when the match is unambiguous.
+export function identifyAnswer(raw, mode, countries) {
+  const key = answerKey(raw);
+  if (!key) return;
+  const matches = countries.filter((c) =>
+    terms(c, mode).some((term) => answerKey(term) === key),
+  );
+  if (matches.length === 1) return matches[0];
+}
+
 export function validAnswer(raw, c, mode, countries) {
   const key = answerKey(raw);
   if (!key) return false;

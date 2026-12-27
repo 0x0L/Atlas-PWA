@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import data from "../src/data.json" with { type: "json" };
+import { neighbours } from "../src/map-labels.js";
 import {
   validAnswer,
   clarification,
@@ -13,6 +14,20 @@ import {
 
 const countries = data.countries;
 const country = (id) => countries.find((item) => item.id === id);
+
+test("map neighbours are reciprocal, include enclaves and exclude sea crossings", () => {
+  for (const c of countries) {
+    for (const id of neighbours(c)) {
+      assert.notEqual(c.id, id);
+      assert.ok(neighbours(country(id)).includes(c.id));
+    }
+  }
+  assert.deepEqual(neighbours(country("VAT")), ["ITA"]);
+  assert.ok(neighbours(country("ZMB")).includes("BWA"));
+  assert.deepEqual(neighbours(country("LUX")).sort(), ["BEL", "DEU", "FRA"]);
+  assert.deepEqual(neighbours(country("JPN")), []);
+  assert.deepEqual(neighbours(country("GBR")), ["IRL"]);
+});
 
 test("the bundled map includes Australia and all quiz countries have a capital location", () => {
   assert.equal(countries.length, 197);

@@ -1,11 +1,13 @@
 import { language, t, number, initLanguages, descriptions } from "./i18n.js";
 import DATA from "./data.json";
+import { neighbours, labelAnchor, placeLabel } from "./map-labels.js";
 import flagNotes from "./flag-notes.json";
 import { initSound, playSound } from "./sound.js";
 import {
   normalize,
   terms,
   countryAnswer,
+  identifyAnswer,
   validAnswer,
   capitalPrompt,
   clarification,
@@ -100,17 +102,12 @@ for (const [id, name, lon, lat] of otherCities) {
 const cityById = new Map(cities.map((city) => [city.id, city]));
 const displayName = (c) => (language === "en" ? c.nameEn : c.name);
 const displayCapital = (c) => (language === "en" ? c.capitalEn : c.capital);
-const translations = new Map();
-for (const c of C) {
-  translations.set(c.name, c.nameEn);
-  translations.set(c.capital, c.capitalEn);
-}
+const countryNames = new Map(C.map((c) => [c.name, c.nameEn]));
+const capitalNames = new Map(C.map((c) => [c.capital, c.capitalEn]));
 function optionText(value, mode) {
-  return mode === "population"
-    ? number(readEstimate(value, 1))
-    : language === "en"
-      ? (translations.get(value) ?? value)
-      : value;
+  if (mode === "population") return number(readEstimate(value, 1));
+  const names = mode === "capital" ? capitalNames : countryNames;
+  return language === "en" ? (names.get(value) ?? value) : value;
 }
 const mapQuestion = (mode) => mode === "click" || mode === "city";
 const regions = {
@@ -299,6 +296,7 @@ function draw() {
   );
   drawPin(unitsPerPixel);
   drawMapReveal(unitsPerPixel);
+  drawCountryNames(unitsPerPixel);
   const question = questions[idx];
   if (question?.mode === "capital") {
     const [lon, lat] = question.c.capitalCoords;
@@ -315,6 +313,85 @@ const revealOverlay = el("g", {
   "aria-hidden": "true",
 });
 svg.append(revealOverlay);
+
+const countryNamesLayer = el("g", { id: "countryNames", "pointer-events": "none", "aria-hidden": "true" });
+svg.append(countryNamesLayer);
+
+function drawCountryNames(scale) {
+  const layer = countryNamesLayer;
+  layer.replaceChildren();
+  if (!locked || questions[idx]?.mode !== "name" || !svg.clientWidth) return;
+  const { c, guess } = history.at(-1);
+  const countries = new Set([c, guess]);
+  // When the two answers are far apart, avoid stacking a whole region on one point.
+  if (view[2] <= countryView(questions[idx])[2] * 2.5)
+    for (const id of neighbours(c)) countries.add(byId.get(id));
+  const bounds = { width: view[2] / scale, height: view[3] / scale };
+  layer.setAttribute("transform", `translate(${view[0]} ${view[1]}) scale(${scale})`);
+  const lines = el("g", { class: "label-lines" });
+  layer.append(lines);
+  // Reserve the map controls and the two correction markers.
+  const occupied = [{ cx: bounds.width - 26, cy: 65, width: 52, height: 130 }];
+  if (mapReveal) {
+    for (const [x, y] of [mapReveal.target, mapReveal.guess]) {
+      occupied.push({ cx: (x - view[0]) / scale, cy: (y - view[1]) / scale, width: 20, height: 20 });
+    }
+  }
+  const items = [];
+  for (const country of countries) {
+    if (!country) continue;
+    const path = nodes.get(country.id).find((node) => node.tagName === "path");
+    const anchor = labelAnchor(country, c, view, scale, path);
+    if (!anchor) continue;
+    const role = country === c ? "answer" : country === guess ? "guess" : "neighbour";
+    const group = el("g", { class: "map-label " + role, "data-country": country.id });
+    const name = displayName(country);
+    const parts = splitName(name);
+    parts.forEach((part, i) => {
+      const text = el("text", { "text-anchor": "middle", y: (i - (parts.length - 1) / 2) * 15, dy: "0.35em" });
+      text.textContent = part;
+      group.append(text);
+    });
+    layer.append(group);
+    const height = (role === "neighbour" ? 18 : 22) + (parts.length - 1) * 15;
+    items.push({ group, anchor, height, country });
+  }
+  // Measure together, before writing the final positions.
+  for (const item of items) {
+    const lengths = Array.from(item.group.children, (text) =>
+      text.getComputedTextLength?.() || text.textContent.length * 7);
+    item.width = Math.ceil(Math.max(...lengths)) + 10;
+  }
+  const pins = items.map(({ anchor: [cx, cy], country }) =>
+    ({ cx, cy, width: 7, height: 7, country }));
+  for (const { group, anchor, width, height, country } of items) {
+    const obstacles = pins.filter((pin) => pin.country !== country || country.dot);
+    const box = placeLabel(anchor, width, height, bounds, occupied.concat(obstacles))
+      || placeLabel(anchor, width, height, bounds, occupied);
+    if (!box) {
+      group.remove();
+      continue;
+    }
+    occupied.push(box);
+    const { cx, cy } = box;
+    group.setAttribute("transform", `translate(${cx} ${cy})`);
+    group.prepend(el("rect", { x: -width / 2, y: -height / 2, width, height, rx: 5 }));
+    const [x, y] = anchor;
+    if (Math.abs(cx - x) > width / 2 || Math.abs(cy - y) > height / 2) {
+      lines.append(el("line", { x1: x, y1: y, x2: cx, y2: cy }), el("circle", { cx: x, cy: y, r: 2 }));
+      occupied.push({ cx: (x + cx) / 2, cy: (y + cy) / 2, width: 3, height: 3 });
+    }
+  }
+}
+
+function splitName(name) {
+  if (name.length <= 20) return [name];
+  const breaks = [...name.matchAll(/[ -]/g)].map((match) => match.index + 1);
+  if (!breaks.length) return [name];
+  const middle = name.length / 2;
+  const split = breaks.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0];
+  return [name.slice(0, split), name.slice(split)];
+}
 
 function drawMapReveal(scale) {
   revealOverlay.replaceChildren();
@@ -419,6 +496,15 @@ function placeAt(x, y, countryId = null) {
   draw();
 }
 
+function countryAt([lon, lat]) {
+  if (typeof DOMPoint === "undefined") return;
+  const point = new DOMPoint(((((lon + 180) % 360) + 360) % 360) - 180, -lat);
+  return C.findLast((country) => {
+    const path = nodes.get(country.id).find((node) => node.tagName === "path");
+    return path?.isPointInFill?.(point);
+  });
+}
+
 function confirmPosition() {
   if (locked || !pendingPosition) return;
   if (questions[idx].mode === "city") {
@@ -441,11 +527,7 @@ function confirmPosition() {
     );
     return;
   }
-  const point = new DOMPoint(((((lon + 180) % 360) + 360) % 360) - 180, y);
-  const land = C.findLast((country) => {
-    const path = nodes.get(country.id).find((node) => node.tagName === "path");
-    return path?.isPointInFill(point);
-  })?.id;
+  const land = countryAt(pendingPosition)?.id;
   const scale = view[2] / rect.width;
   // A larger touch target is safe in isolation. Near a border zoom before choosing.
   const nearby = C.filter((c) => c.dot)
@@ -560,6 +642,11 @@ function worldPoint(x, y) {
 $("zin").onclick = () => zoom(0.6);
 $("zout").onclick = () => zoom(1 / 0.6);
 $("reset").onclick = resetView;
+$("focusCountry").onclick = () => {
+  manualView = true;
+  view = countryView(questions[idx]);
+  draw();
+};
 svg.addEventListener(
   "wheel",
   (e) => {
@@ -726,6 +813,18 @@ $("resultMenu").onclick = returnToMenu;
 function selectedMode() {
   return $("mode").querySelector("input:checked").value;
 }
+const formatSelect = $("format");
+try {
+  const saved = localStorage.getItem("atlas.format");
+  if ([...formatSelect.options].some((option) => option.value === saved))
+    formatSelect.value = saved;
+} catch {}
+formatSelect.addEventListener("change", () => {
+  try {
+    localStorage.setItem("atlas.format", formatSelect.value);
+  } catch {}
+});
+
 function updateFormatSetting() {
   const mode = selectedMode();
   $("formatLabel").hidden = mapQuestion(mode);
@@ -1071,12 +1170,12 @@ function renderQuestionText() {
   $("revealKey").hidden = !mapReveal;
   if (mapReveal) {
     const result = history.at(-1);
-    $("targetKey").textContent = t("◆ Target: {name}", { name });
+    $("targetKey").textContent = t("◆ Target: {name}", { name: answerText(result) });
     $("guessKey").hidden = !mapReveal.guess;
     $("guessKey").classList.toggle("missed", mapReveal.missed);
-    $("guessKey").textContent = mode === "click"
-      ? t("○ Your choice: {name}", { name: guessText(result) })
-      : t("○ Your marker");
+    $("guessKey").textContent = mode === "city"
+      ? t("○ Your marker") + (result.guess ? " · " + displayName(result.guess) : "")
+      : t("○ Your choice: {name}", { name: guessText(result) });
   }
   $("mapHelp").textContent = t(
     locked
@@ -1087,6 +1186,13 @@ function renderQuestionText() {
           ? "Place the marker, then confirm. Drag to pan. On a keyboard use the arrow keys and Enter."
           : "Use + and − to zoom.",
   );
+  $("focusCountry").hidden = mode !== "name" || !mapReveal;
+  if (locked && mode === "name") {
+    const names = neighbours(c).map((id) => displayName(byId.get(id)));
+    $("mapHelp").textContent = names.length
+      ? t("Land neighbours: {names}", { names: names.sort(new Intl.Collator(language).compare).join(", ") })
+      : t("No land neighbours in the quiz.");
+  }
   $("answer").placeholder = t(
     mode === "population"
       ? "Your estimate"
@@ -1160,6 +1266,7 @@ function show() {
   $("mapbox").hidden = $("legend").hidden = picture;
   flagViewport.hidden = $("flagControls").hidden = mode !== "flag";
   $("silhouette").toggleAttribute("hidden", mode !== "silhouette");
+  $("outlineKey").hidden = mode !== "silhouette";
   if (mode === "flag") {
     zoomFlag(1);
     $("flagIn").disabled = true;
@@ -1240,7 +1347,24 @@ function revealView() {
   const { target, guess } = mapReveal;
   const [x, y] = target;
   const [gx, gy] = guess || target;
-  const minimum = questions[idx].mode === "city" ? 4 : 0.3;
+  const { mode, c } = questions[idx];
+  if (mode === "name" || mode === "click") {
+    // Include both outlines, even when the capitals are close to the border.
+    let left = Math.min(x, gx), right = Math.max(x, gx);
+    let top = Math.min(y, gy), bottom = Math.max(y, gy);
+    for (const [country, lon] of [[c, x], [history.at(-1).guess, gx]]) {
+      const [west, north, east, south] = country.bounds;
+      const offset = 360 * Math.round((lon - (west + east) / 2) / 360);
+      left = Math.min(left, west + offset);
+      right = Math.max(right, east + offset);
+      top = Math.min(top, north);
+      bottom = Math.max(bottom, south);
+    }
+    const width = Math.max(0.3, (right - left) * 1.25);
+    const height = Math.max(0.3, (bottom - top) * 1.25);
+    return fit([(left + right - width) / 2, (top + bottom - height) / 2, width, height]);
+  }
+  const minimum = mode === "city" ? 4 : 0.3;
   const width = Math.max(minimum, Math.abs(gx - x) * 1.4);
   const height = Math.max(minimum, Math.abs(gy - y) * 1.4);
   return fit([(gx + x - width) / 2, (gy + y - height) / 2, width, height]);
@@ -1255,6 +1379,20 @@ function revealLocations(target, position, missed) {
   mapReveal = { target, guess, missed };
   manualView = false;
   view = revealView();
+}
+
+function identifyGuess(raw, mode) {
+  if (mode === "click") return byId.get(raw);
+  if (mode === "city") return countryAt(raw);
+  if (mode === "population") return;
+  const country = identifyAnswer(raw, mode, C);
+  if (mode !== "capital") return country;
+  if (country) return cityById.get(country.id + "-capital");
+  const key = normalize(raw);
+  return cities.find((city) =>
+    !city.id.endsWith("-capital") &&
+    [city.name, city.nameEn].some((name) => normalize(name) === key),
+  );
 }
 
 function respond(raw, skip = false) {
@@ -1302,9 +1440,11 @@ function respond(raw, skip = false) {
       !skip &&
       ($("choices").hidden ? validAnswer(raw, c, mode, C) : raw === answer);
   }
+  const guess = !skip && !ok ? identifyGuess(raw, mode) : undefined;
   history.push({
     c,
     mode,
+    guess,
     format: questions[idx].format,
     ok,
     km,
@@ -1315,22 +1455,33 @@ function respond(raw, skip = false) {
   if (ok) score++;
   else if (lives !== null) lives--;
   record(c, mode, ok, questions[idx].format);
-  if (mode === "click" && !ok) {
-    if (skip) view = countryView({ c, mode });
-    else {
-      const target = c.dot || [c.capitalCoords[0], -c.capitalCoords[1]];
-      revealLocations(target, pendingPosition, true);
-    }
+  if (mode === "name" && !guess) {
+    manualView = false;
+    view = countryView({ c, mode });
   }
-  if (mapQuestion(mode)) {
+  if (mode === "click" && skip) view = countryView({ c, mode });
+  if (guess && (mode === "click" || mode === "name")) {
+    const target = c.dot || [c.capitalCoords[0], -c.capitalCoords[1]];
+    // A small country's hit area can be much wider than its territory before zooming.
+    const position = guess.dot
+      ? [guess.dot[0], -guess.dot[1]]
+      : mode === "click" ? pendingPosition : guess.capitalCoords;
+    revealLocations(target, position, true);
+  } else if (guess && mode === "capital") {
+    $("capitalMarkers").setAttribute("display", "none");
+    $("capitalKey").hidden = true;
+    revealLocations([c.capitalCoords[0], -c.capitalCoords[1]], guess.coords, true);
+  }
+  if (mapQuestion(mode) || mapReveal || mode === "name") {
     $("placementStatus").hidden = true;
     renderQuestionText();
     draw();
   }
-  if (mode === "click" || mode === "name") {
+  if (mode === "click" || mode === "name" || mode === "capital") {
     clearPaint();
     paint(c.id, "correct");
-    if (!ok && mode === "click" && !skip) paint(raw, "wrong");
+    const chosen = guess?.country || guess;
+    if (chosen && chosen !== c) paint(chosen.id, "wrong");
   }
   playSound(feedbackOutcome(history.at(-1)));
   renderFeedback(history.at(-1));
@@ -1351,9 +1502,12 @@ function answerText(q) {
 }
 function guessText(q) {
   if (q.skip) return t("Skipped");
-  if (q.mode === "city") return number(q.km) + " km";
+  if (q.mode === "city") {
+    const location = q.guess ? displayName(q.guess) + " · " : "";
+    return location + number(q.km) + " km";
+  }
   if (q.mode === "population") return number(q.estimate);
-  if (q.mode === "click") return displayName(byId.get(q.raw));
+  if (q.guess) return displayName(q.guess);
   return q.format ? optionText(q.raw, q.mode) : q.raw;
 }
 function feedbackOutcome(q) {
@@ -1364,6 +1518,65 @@ const verdicts = {
   incorrect: ["×", "Incorrect answer"],
   skipped: ["→", "Question skipped."],
 };
+function feedbackFlag(country) {
+  const flag = document.createElement("img");
+  flag.alt = "";
+  flag.src = "./flags/" + country.id + ".svg";
+  return flag;
+}
+
+function renderSuccess(q, expected) {
+  const country = q.mode === "city" ? q.c.country : q.c;
+  const facts = document.createElement("span");
+  const name = document.createElement("strong");
+  name.textContent = q.mode === "city" && !q.c.id.endsWith("-capital")
+    ? expected
+    : displayName(country);
+  const capital = document.createElement("span");
+  capital.textContent = country.note
+    ? (language === "en" ? country.noteEn : country.note)
+    : t("Capital: {name}", { name: displayCapital(country) });
+  facts.append(name, capital);
+  if (q.mode === "population") {
+    const population = document.createElement("span");
+    population.textContent = expected;
+    facts.append(population);
+  }
+  $("expectedAnswer").replaceChildren(feedbackFlag(country), facts);
+}
+
+function renderComparison(q, chosen) {
+  const row = $(chosen ? "answerDetail" : "expectedAnswer");
+  const country = chosen ? q.guess?.country || q.guess : q.c;
+  const label = document.createElement("span");
+  label.textContent = chosen
+    ? t(q.mode === "click" || q.format ? "You selected" : "You answered")
+    : t("Correct answer");
+  const name = document.createElement("strong");
+  name.textContent = chosen ? guessText(q) : answerText(q);
+  row.replaceChildren(label);
+  if (country) {
+    if (q.mode === "silhouette") {
+      const shape = el("svg", { viewBox: "-6 -6 412 412", "aria-hidden": "true" });
+      shape.append(el("use", { href: "./silhouettes.svg#" + country.id, "fill-rule": "evenodd" }));
+      row.append(shape);
+    } else {
+      row.append(feedbackFlag(country));
+    }
+  }
+  row.append(name);
+  if (!country) return;
+  const context = document.createElement("span");
+  if (q.mode === "capital") {
+    context.textContent = displayName(country);
+    if (chosen && !q.guess.id.endsWith("-capital") && country !== q.c && !country.note)
+      context.textContent += " · " + t("Capital: {name}", { name: displayCapital(country) });
+  } else if (!country.note) {
+    context.textContent = t("Capital: {name}", { name: displayCapital(country) });
+  }
+  if (context.textContent) row.append(context);
+}
+
 function renderFeedback(q) {
   const outcome = feedbackOutcome(q);
   const [icon, title] = verdicts[outcome];
@@ -1374,9 +1587,16 @@ function renderFeedback(q) {
   const answer = answerText(q);
   let expected = q.ok ? answer : t("Expected answer: {answer}", { answer });
   const details = [];
+  const compare = outcome === "incorrect" && q.mode !== "city" && q.mode !== "population";
+  $("answerPair").classList.toggle("compare", compare);
+  $("answerNote").textContent = !q.ok && q.mode === "capital" && q.c.note
+    ? (language === "en" ? q.c.noteEn : q.c.note)
+    : "";
   if (q.mode === "city") {
     expected = answer + " · " + displayName(q.c.country);
     if (!q.skip) {
+      if (q.guess)
+        details.push(t("Your marker: {country}.", { country: displayName(q.guess) }));
       details.push(
         t("{distance} km from the city (target: {radius} km or less).", {
           distance: number(q.km),
@@ -1397,14 +1617,23 @@ function renderFeedback(q) {
           number(Math.abs(error), { style: "percent", maximumFractionDigits: 1 }) + ".";
       details.push(t("Your estimate: ") + guessText(q) + " · " + difference);
       details.push(t("Score a point for an estimate within 20%."));
+      if (!q.ok) {
+        const margin = Math.floor(q.c.population * populationMargin);
+        details.push(t("Accepted range: {min} to {max}.", {
+          min: number(q.c.population - margin),
+          max: number(q.c.population + margin),
+        }));
+      }
     }
-  } else {
-    if (!q.skip && !q.ok) details.push(t("Your answer: ") + guessText(q));
-    if (q.mode === "capital" && q.c.note)
-      details.push(language === "en" ? q.c.noteEn : q.c.note);
   }
-  $("expectedAnswer").textContent = expected;
-  $("answerDetail").textContent = details.join(" ");
+  if (compare) {
+    renderComparison(q, false);
+    renderComparison(q, true);
+  } else {
+    if (q.ok) renderSuccess(q, expected);
+    else $("expectedAnswer").textContent = expected;
+    $("answerDetail").textContent = details.join(" ");
+  }
   $("flagNote").hidden = q.mode !== "flag";
   $("flagMeaning").textContent = q.mode === "flag" ? flagNotes[q.c.id][language] : "";
   $("emblemDetail").hidden = q.mode !== "flag" || q.c.id !== "MEX";
@@ -1477,7 +1706,10 @@ function renderResults() {
       b = document.createElement("div");
     row.className = "reviewrow";
     a.textContent = displayName(q.c) + " — " + t(labels[q.mode]);
-    b.textContent = guessText(q) + " → " + answerText(q);
+    const association = q.mode === "capital" && q.guess
+      ? " (" + displayName(q.guess.country) + ")"
+      : "";
+    b.textContent = guessText(q) + association + " → " + answerText(q);
     row.append(a, b);
     $("review").append(row);
   }
@@ -1558,8 +1790,10 @@ function refreshLanguage() {
     $("answer").setCustomValidity("");
     for (const button of $("choices").children)
       button.textContent = optionText(button.value, questions[idx].mode);
-    if (locked) renderFeedback(history.at(-1));
-    else if (pendingPosition) placeAt(pendingPosition[0], -pendingPosition[1], pendingCountry);
+    if (locked) {
+      renderFeedback(history.at(-1));
+      if (questions[idx].mode === "name") draw();
+    } else if (pendingPosition) placeAt(pendingPosition[0], -pendingPosition[1], pendingCountry);
   }
   if (history.length && idx === questions.length) renderResults();
 }

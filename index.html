@@ -181,9 +181,9 @@
           <div class="settings-row">
             <label id="formatLabel"
               >Answers<select id="format">
-                <option value="0">Type an answer</option>
-                <option value="5">5 choices</option>
+                <option value="5" selected>5 choices</option>
                 <option value="10">10 choices</option>
+                <option value="0">Type an answer</option>
               </select></label
             ><label
               >Region<select id="region">
@@ -377,6 +377,10 @@
             <use id="outline" fill-rule="evenodd" />
           </svg>
         </div>
+        <div id="outlineKey" hidden>
+          <span class="coast-key">Coastline</span>
+          <span class="border-key">Land border</span>
+        </div>
         <div class="mapbox" id="mapbox">
           <svg
             id="map"
@@ -401,6 +405,7 @@
           <span id="cityHint" hidden></span
           ><span id="capitalKey" hidden>◆ Capital. </span
           ><span id="mapHelp"></span>
+          <button type="button" id="focusCountry" aria-controls="map" hidden>Zoom to the answer</button>
         </p>
         <p id="populationHint" class="legend" hidden>
           Score a point for an estimate within 20%.
@@ -435,8 +440,11 @@
             <span id="feedbackIcon" aria-hidden="true"></span>
             <strong id="verdict"></strong>
             <div id="feedbackBody">
-              <p id="expectedAnswer"></p>
-              <p id="answerDetail"></p>
+              <div id="answerPair">
+                <p id="expectedAnswer"></p>
+                <p id="answerDetail"></p>
+              </div>
+              <p id="answerNote"></p>
               <div id="flagNote" hidden>
                 <strong>Flag symbols</strong>
                 <p id="flagMeaning"></p>

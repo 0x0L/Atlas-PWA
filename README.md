@@ -18,10 +18,13 @@ The repository includes all artwork. Normal builds require no data downloads. To
 
 ```sh
 node scripts/quiz-art.js path/to/ne_10m_admin_0_countries.geojson
+node scripts/map-labels.js path/to/ne_10m_admin_0_countries.geojson
 node scripts/import-flags.js path/to/extracted-svg-directory
 ```
 
-Silhouettes show simplified main territories with some small islands enlarged for visibility. The flags in `public/flags` preserve the source proportions and full vector artwork, including coats of arms. The importer adds a viewBox where needed. Players can zoom up to 8× and pan to examine details.
+Silhouettes show simplified main territories with some small islands enlarged for visibility. A solid teal line marks the coastline and orange dashes mark land borders. The generator matches shared Natural Earth segments before simplifying the outlines, preserving the points where land borders reach the coast. Both the quiz and the correction use the same offline artwork.
+
+The flags in `public/flags` preserve the source proportions and full vector artwork, including coats of arms. The importer adds a viewBox where needed. Players can zoom up to 8× and pan to examine details.
 
 The importer preserves three files from Wikimedia Commons. The [Mexican flag](https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg) is a vector drawing by Omar Alejandro Covarrubias Neri, based on the 1968 arms by Francisco Eppens Helguera and Juan Manuel Gabino Villascán. Atlas uses the state flags of [Peru](https://commons.wikimedia.org/wiki/File:State_flag_of_Peru.svg) and [Venezuela](https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela_(state).svg) to show their arms. The [Venezuelan vector revision](https://upload.wikimedia.org/wikipedia/commons/archive/7/7b/20221128141223%21Flag_of_Venezuela_%28state%29.svg) keeps the shield scalable.
 

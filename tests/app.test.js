@@ -60,6 +60,14 @@ function launch(t, records = {}, language = "fr", beforeParse) {
 }
 const legacyMiss = { n: 1, ok: 0, wrong: 1, lastOK: false };
 
+function checkSuccess(get, id, facts) {
+  const card = get("expectedAnswer");
+  assert.equal(get("feedback").dataset.outcome, "correct");
+  assert.equal(get("answerPair").classList.contains("compare"), false);
+  assert.equal(card.querySelector("img").getAttribute("src"), "./flags/" + id + ".svg");
+  assert.match(card.textContent, facts);
+}
+
 test("the headphone buttons share the saved mute setting and expose their state", (t) => {
   const { get, document, window } = launch(t, {}, "fr", window => {
     window.AudioContext = class {};
@@ -203,6 +211,40 @@ test("an answer submitted at the time limit is not recorded", (t) => {
   assert.equal(get("statPlayed").textContent, "0");
 });
 
+test("the home screen lists answer formats from easiest to hardest", (t) => {
+  const { get } = launch(t);
+  const format = get("format");
+  assert.deepEqual(Array.from(format.options, (option) => option.textContent), [
+    "5 propositions", "10 propositions", "Saisie libre",
+  ]);
+  assert.equal(format.value, "5");
+});
+
+test("the last chosen answer format survives map modes and a fresh launch", (t) => {
+  const { get, document, window } = launch(t);
+  for (const value of ["10", "0", "5"]) {
+    get("format").value = value;
+    get("format").dispatchEvent(new window.Event("change"));
+    document.querySelector('[name="mode"][value="city"]').click();
+    assert.ok(get("formatLabel").hidden);
+    document.querySelector('[name="mode"][value="flag"]').click();
+    assert.equal(get("format").value, value);
+    const saved = window.localStorage.getItem("atlas.format");
+    assert.equal(saved, value);
+    const app = launch(t, {}, "en", w => w.localStorage.setItem("atlas.format", saved));
+    assert.equal(app.get("format").value, value);
+    app.document.querySelector('[name="mode"][value="flag"]').click();
+    app.get("start").click();
+    assert.equal(app.get("choices").children.length, Number(value));
+    assert.equal(app.get("answerform").hidden, value !== "0");
+  }
+});
+
+test("an invalid saved format falls back to five choices", (t) => {
+  const { get } = launch(t, {}, "fr", w => w.localStorage.setItem("atlas.format", "42"));
+  assert.equal(get("format").value, "5");
+});
+
 test("the language picker sits in the header and translates the selected mode and region", (t) => {
   const { document, get, window } = launch(t);
   assert.ok(get("languageMenu").closest("header.postcard"));
@@ -217,7 +259,8 @@ test("the language picker sits in the header and translates the selected mode an
   get("region").value = "Oceania";
   get("start").click();
   assert.ok(get("home").hidden);
-  assert.equal(document.activeElement, get("answer"));
+  assert.equal(get("choices").children.length, 5);
+  assert.equal(document.activeElement, get("choices").firstElementChild);
   assert.match(get("question").textContent, /capital|Nauru/);
 });
 test("changing language and home settings retains a paused written question and its feedback", (t) => {
@@ -234,6 +277,7 @@ test("changing language and home settings retains a paused written question and 
   get("answer").value = "Paris";
   get("answerform").querySelector("button").click();
   assert.match(get("feedback").textContent, /Correct!/);
+  checkSuccess(get, "FRA", /France.*Capital: Paris/);
   assert.equal(document.activeElement, get("next"));
   get("next").click();
   assert.equal(document.activeElement, get("resultTitle"));
@@ -241,6 +285,126 @@ test("changing language and home settings retains a paused written question and 
   get("resultMenu").click();
   assert.ok(get("weak").hidden);
 });
+test("a correct answer keeps special capital status and updates with the language", (t) => {
+  const { get, document } = launch(t, { "NRU:capital": legacyMiss });
+  get("weak").click();
+  get("answer").value = "Yaren";
+  get("answerform").requestSubmit();
+  checkSuccess(get, "NRU", /Nauru.*pas de capitale officielle.*Yaren/);
+  assert.equal(get("answerNote").textContent, "");
+  get("leave").click();
+  document.querySelector('[data-lang="en"]').click();
+  get("resume").click();
+  checkSuccess(get, "NRU", /Nauru.*no official capital.*Yaren/);
+  assert.equal(get("feedback").querySelectorAll("#expectedAnswer img").length, 1);
+});
+
+test("wrong capital answers pair each city with its country on the map and in review", (t) => {
+  const { get, document } = launch(t, { "FRA:capital": legacyMiss });
+  get("weak").click();
+  get("answer").value = "Roma";
+  get("answerform").requestSubmit();
+  assert.match(get("answerDetail").textContent, /Tu as répondu.*Rome.*Italie/);
+  assert.match(get("expectedAnswer").textContent, /Bonne réponse.*Paris.*France/);
+  assert.equal(get("capitalMarkers").getAttribute("display"), "none");
+  assert.match(get("targetKey").textContent, /Paris/);
+  assert.match(get("guessKey").textContent, /Rome/);
+  assert.ok(get("map").querySelector('[data-id="ITA"].wrong'));
+  assert.ok(get("map").querySelector('[data-id="FRA"].correct'));
+  get("leave").click();
+  document.querySelector('[data-lang="en"]').click();
+  get("resume").click();
+  assert.match(get("answerDetail").textContent, /You answered.*Rome.*Italy/);
+  get("next").click();
+  assert.match(get("review").textContent, /Rome \(Italy\) → Paris/);
+});
+
+test("a known non-capital can be compared within the same country", (t) => {
+  const { get } = launch(t, { "AUS:capital": legacyMiss });
+  get("weak").click();
+  get("answer").value = "Sydney";
+  get("answerform").requestSubmit();
+  assert.match(get("answerDetail").textContent, /Sydney.*Australie/);
+  assert.match(get("expectedAnswer").textContent, /Canberra.*Australie/);
+  assert.ok(get("map").querySelector(".reveal-guess.missed"));
+  assert.equal(get("map").querySelector(".wrong"), null);
+});
+
+test("unknown answers remain literal and keep the capital explanation", (t) => {
+  const { get } = launch(t, { "BOL:capital": legacyMiss });
+  get("weak").click();
+  get("answer").value = "<b>Inconnu</b>";
+  get("answerform").requestSubmit();
+  assert.match(get("answerDetail").textContent, /<b>Inconnu<\/b>/);
+  assert.equal(get("answerDetail").querySelector("img, b"), null);
+  assert.ok(get("revealKey").hidden);
+  assert.match(get("answerNote").textContent, /La Paz/);
+});
+
+test("wrong country names reveal both countries and their capitals", (t) => {
+  const { get } = launch(t, { "FRA:name": legacyMiss });
+  get("weak").click();
+  get("answer").value = "l’Italie";
+  get("answerform").requestSubmit();
+  assert.match(get("answerDetail").textContent, /Italie.*Rome/);
+  assert.match(get("expectedAnswer").textContent, /France.*Paris/);
+  assert.ok(get("map").querySelector('[data-id="ITA"].wrong'));
+  assert.match(get("guessKey").textContent, /Italie/);
+  assert.equal(get("countryNames").querySelector(".guess").textContent, "Italie");
+  assert.equal(get("countryNames").querySelectorAll('[data-country="ITA"]').length, 1);
+});
+
+test("country labels are hidden until scoring and follow the language and zoom", (t) => {
+  const { get, document } = launch(t, { "FRA:name": legacyMiss });
+  get("weak").click();
+  const layer = get("countryNames");
+  assert.equal(layer.textContent, "");
+  assert.doesNotMatch(get("mapHelp").textContent, /Allemagne/);
+  get("answer").value = "France";
+  get("answerform").requestSubmit();
+  checkSuccess(get, "FRA", /France.*Capitale : Paris/);
+  assert.equal(layer.querySelector(".answer").textContent, "France");
+  assert.match(layer.textContent, /Allemagne/);
+  assert.match(layer.textContent, /Monaco/);
+  assert.doesNotMatch(layer.textContent, /Royaume-Uni/);
+  assert.match(get("mapHelp").textContent, /Pays limitrophes.*Belgique/);
+  const initial = layer.getAttribute("transform");
+  get("zin").click();
+  assert.notEqual(layer.getAttribute("transform"), initial);
+  get("reset").click();
+  assert.equal(layer.getAttribute("transform"), initial);
+  get("leave").click();
+  document.querySelector('[data-lang="en"]').click();
+  get("resume").click();
+  assert.match(layer.textContent, /Germany/);
+  assert.doesNotMatch(layer.textContent, /Allemagne/);
+  assert.match(get("mapHelp").textContent, /Land neighbours.*Belgium/);
+});
+
+test("a distant guess can be refocused on the answer and its neighbours", (t) => {
+  const { get } = launch(t, { "FRA:name": legacyMiss });
+  get("weak").click();
+  get("answer").value = "Japon";
+  get("answerform").requestSubmit();
+  assert.equal(get("focusCountry").hidden, false);
+  assert.equal(get("countryNames").querySelector(".guess").textContent, "Japon");
+  get("focusCountry").click();
+  assert.match(get("countryNames").textContent, /Espagne/);
+  get("reset").click();
+  assert.equal(get("countryNames").querySelector(".guess").textContent, "Japon");
+});
+
+test("skips label islands without inventing neighbours or leaking the next answer", (t) => {
+  const { get } = launch(t, { "JPN:name": legacyMiss, "AUS:name": legacyMiss });
+  get("weak").click();
+  get("skip").click();
+  assert.equal(get("countryNames").querySelectorAll(".map-label").length, 1);
+  assert.match(get("mapHelp").textContent, /Aucun pays limitrophe/);
+  get("next").click();
+  assert.equal(get("countryNames").textContent, "");
+  assert.doesNotMatch(get("mapHelp").textContent, /limitrophe/);
+});
+
 test("multiple choice review keeps the original number of answers", (t) => {
   const { get, document } = launch(
     t,
@@ -324,6 +488,7 @@ test("country taps change the selection and only confirmation scores it", (t) =>
   confirm.click();
   assert.equal(document.activeElement, get("next"));
   assert.match(get("feedback").textContent, /Correct!/);
+  checkSuccess(get, "FRA", /France.*Capital: Paris/);
   assert.match(get("score").textContent, /1 \/ 1/);
 });
 
@@ -363,7 +528,7 @@ test("confirming a wrong country frames both markers across the date line, inclu
   for (const type of ["pointerdown", "pointerup"]) {
     samoa.dispatchEvent(Object.assign(new window.Event(type, { bubbles: true }), {
       pointerId: 1,
-      clientX: ((lon - x) / width) * 360,
+      clientX: ((lon - x) / width) * 360 + 2,
       clientY: ((mapY - y) / height) * 260,
     }));
   }
@@ -373,6 +538,8 @@ test("confirming a wrong country frames both markers across the date line, inclu
   assert.ok(map.querySelector('[data-id="FJI"].correct'));
   assert.match(get("targetKey").textContent, /Fiji/);
   assert.match(get("guessKey").textContent, /Samoa/);
+  assert.match(get("answerDetail").textContent, /You selected.*Samoa.*Apia/);
+  assert.match(get("expectedAnswer").textContent, /Fiji.*Suva/);
   const frame = map.getAttribute("viewBox");
   const [left, top, w, h] = frame.split(" ").map(Number);
   assert.ok(w < 30);
@@ -464,6 +631,20 @@ test("a city marker can be adjusted with the keyboard before scoring", (t) => {
   get("next").click();
   assert.match(get("breakdown").textContent, /1\/1 cities placed/);
 });
+test("an incorrect city marker names the country under it after confirmation", (t) => {
+  const { get, window } = launch(t, { "AUS-sydney:city": legacyMiss });
+  get("weak").click();
+  window.DOMPoint = class {};
+  const map = get("map");
+  map.querySelector('path[data-id="ITA"]').isPointInFill = () => true;
+  map.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight" }));
+  assert.ok(get("revealKey").hidden);
+  get("confirmPlace").click();
+  assert.match(get("guessKey").textContent, /Italie/);
+  assert.match(get("answerDetail").textContent, /Italie.*km/);
+  assert.match(get("expectedAnswer").textContent, /Sydney.*Australie/);
+});
+
 test("the 200 km placement radius applies to capitals and other cities", (t) => {
   for (const [id, longitude, latitude] of [
     ["FRA-capital", 2.33, 48.87],
@@ -487,6 +668,10 @@ test("the 200 km placement radius applies to capitals and other cities", (t) => 
       assert.equal(Number(map.querySelector("ellipse").getAttribute("ry")), 200 / 111.2);
       get("confirmPlace").click();
       assert.equal(get("feedback").dataset.outcome, distance < 200 ? "correct" : "incorrect");
+      if (distance < 200) {
+        if (id === "AUS-sydney") checkSuccess(get, "AUS", /Sydney.*Australie.*Capitale : Canberra/);
+        else checkSuccess(get, "FRA", /France.*Capitale : Paris/);
+      }
       assert.match(get("answerDetail").textContent, /200 km ou moins/);
       assert.ok(map.querySelector(".reveal-target"));
       assert.equal(!!map.querySelector(".reveal-guess.missed"), distance > 200);
@@ -513,8 +698,10 @@ test("population feedback distinguishes an accepted estimate, a miss and a skip"
     get("resume").click();
     assert.equal(get("verdict").textContent, verdict);
     assert.match(get("expectedAnswer").textContent, /habitants en 2023/);
+    if (outcome === "correct") checkSuccess(get, "FRA", /France.*Capitale : Paris/);
     if (estimate === null) assert.equal(get("answerDetail").textContent, "");
     else assert.match(get("answerDetail").textContent, /Ton estimation.*20 %/);
+    assert.equal(get("answerDetail").textContent.includes("Fourchette acceptée"), outcome === "incorrect");
   }
 });
 test("the production worker precaches all assets and serves offline requests at a project subpath", async () => {
@@ -573,7 +760,7 @@ test("every quiz country has a local flag and a visible outline in the built gam
   const svg = await readFile(join(directory, "silhouettes.svg"), "utf8");
   const dom = new JSDOM(svg, { contentType: "image/svg+xml" });
   const doc = dom.window.document;
-  assert.equal(doc.querySelectorAll("path").length, countries.length);
+  assert.equal(doc.querySelectorAll("defs > g").length, countries.length);
   const artwork = new Set();
   const parser = new dom.window.DOMParser();
   for (const { id } of countries) {
@@ -589,8 +776,26 @@ test("every quiz country has a local flag and a visible outline in the built gam
       const ref = use.getAttribute("href") || use.getAttribute("xlink:href");
       assert.ok(ref.startsWith("#") && flag.getElementById(ref.slice(1)), id);
     }
-    const path = doc.getElementById(id).getAttribute("d");
+    const shape = doc.getElementById(id);
+    const path = shape.querySelector("path:not([fill='none'])").getAttribute("d");
     assert.match(path, /^M[\d,M hZv-]+Z$/, id);
+    const coast = shape.querySelector('[data-edge="coast"]');
+    const land = shape.querySelector('[data-edge="land"]');
+    assert.ok(coast || land, id);
+    if (coast) {
+      assert.match(coast.getAttribute("d"), /^M[\d,M hZv-]+$/, id);
+      assert.ok(!coast.hasAttribute("stroke-dasharray"), id);
+    }
+    if (land) {
+      assert.match(land.getAttribute("d"), /^M[\d,M hZv-]+$/, id);
+      assert.ok(land.hasAttribute("stroke-dasharray"), id);
+    }
+    if (["FRA", "MEX", "ZAF", "CAN"].includes(id)) {
+      assert.ok(coast && land, id);
+      assert.notEqual(coast.getAttribute("stroke"), land.getAttribute("stroke"), id);
+    }
+    if (["CHE", "AND", "VAT", "LSO"].includes(id)) assert.ok(!coast, id);
+    if (["JPN", "AUS", "FJI", "ISL"].includes(id)) assert.ok(!land, id);
     const points = path.match(/\d+,\d+/g).map((p) => p.split(",").map(Number));
     const span = (i) => {
       const values = points.map((p) => p[i]);
@@ -683,6 +888,7 @@ test("flag review uses country aliases, survives a pause and never earns a recor
   get("answerform").requestSubmit();
   assert.equal(get("verdict").textContent, "Correct!");
   assert.ok(!get("flagNote").hidden);
+  checkSuccess(get, "FRA", /France.*Capital: Paris/);
   assert.equal(get("flagMeaning").textContent, flagNotes.FRA.en);
   assert.ok(get("emblemDetail").hidden);
   get("leave").click();
@@ -690,6 +896,7 @@ test("flag review uses country aliases, survives a pause and never earns a recor
   get("resume").click();
   assert.match(get("flagNote").textContent, /Les symboles du drapeau/);
   assert.equal(get("flagMeaning").textContent, flagNotes.FRA.fr);
+  checkSuccess(get, "FRA", /France.*Capitale : Paris/);
   get("next").click();
   assert.ok(get("resultBest").hidden);
   assert.equal(window.localStorage.getItem("atlas.bests.v1"), null);
@@ -713,8 +920,21 @@ test("wrong flag guesses keep the correction alongside the explanation", (t) => 
   wrong.click();
   assert.match(get("expectedAnswer").textContent, /Japon/);
   assert.ok(get("answerDetail").textContent.includes(wrong.value));
+  const selected = data.countries.find((c) => c.name === wrong.value);
+  assert.equal(get("answerDetail").querySelector("img").getAttribute("src"), "./flags/" + selected.id + ".svg");
+  assert.equal(get("expectedAnswer").querySelector("img").getAttribute("src"), "./flags/JPN.svg");
   assert.ok(!get("flagNote").hidden);
   assert.match(get("flagMeaning").textContent, /soleil/);
+});
+
+test("wrong silhouette answers compare both outlines", (t) => {
+  const { get } = launch(t, { "AND:silhouette": legacyMiss });
+  get("weak").click();
+  get("answer").value = "Italie";
+  get("answerform").requestSubmit();
+  assert.ok(!get("outlineKey").hidden);
+  assert.equal(get("answerDetail").querySelector("use").getAttribute("href"), "./silhouettes.svg#ITA");
+  assert.equal(get("expectedAnswer").querySelector("use").getAttribute("href"), "./silhouettes.svg#AND");
 });
 
 test("a dot-only country has a silhouette question and country choices in either language", (t) => {
@@ -725,6 +945,8 @@ test("a dot-only country has a silhouette question and country choices in either
   assert.ok(get("mapbox").hidden);
   assert.ok(!get("silhouette").hasAttribute("hidden"));
   assert.equal(get("outline").getAttribute("href"), "./silhouettes.svg#AND");
+  assert.ok(!get("outlineKey").hidden);
+  assert.match(get("outlineKey").textContent, /Littoral\s+Frontière terrestre/);
   assert.equal(get("choices").children.length, 10);
   const correct = [...get("choices").children].find((b) => b.value === "Andorre");
   assert.equal(correct.textContent, "Andorre");
@@ -732,8 +954,10 @@ test("a dot-only country has a silhouette question and country choices in either
   document.querySelector('[data-lang="en"]').click();
   get("resume").click();
   assert.equal(correct.textContent, "Andorra");
+  assert.match(get("outlineKey").textContent, /Coastline\s+Land border/);
   correct.click();
   assert.equal(get("verdict").textContent, "Correct!");
+  checkSuccess(get, "AND", /Andorra.*Capital: Andorra la Vella/);
   get("next").click();
   get("resultMenu").click();
   assert.ok(get("weak").hidden);
@@ -750,6 +974,7 @@ test("mixed games rotate through all seven modes and restore the map after artwo
     assert.equal(get("picture").hidden, !picture);
     assert.equal(get("mapbox").hidden, picture);
     assert.equal(get("legend").hidden, picture);
+    assert.equal(get("outlineKey").hidden, kind !== "Identify a silhouette");
     assert.ok(get("flagNote").hidden);
     get("skip").click();
     assert.equal(get("flagNote").hidden, kind !== "Identify a flag");
@@ -766,6 +991,7 @@ test("survival continues across a full region, costs a life on errors and skips,
     get(id).dispatchEvent(new window.Event("change"));
   };
   document.querySelector('[name="mode"][value="silhouette"]').click();
+  choose("format", "0");
   choose("region", "South America");
   choose("count", "survival");
   assert.ok(!get("survivalHelp").hidden);
