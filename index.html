@@ -134,17 +134,9 @@
                   class="mode-face"
                   ><span class="mode-icon" aria-hidden="true"
                     ><svg viewBox="0 0 24 24" focusable="false">
-                      <path
-                        d="M4.6 20.5v-17"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.1"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M4.6 4.3c5.8-3.1 9.5 2.8 15.8.1L18 9l2.4 4.2c-6.2 2.7-10.4-3-15.8.1Z"
-                        fill="currentColor"
-                      /></svg></span
+                      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                        <path d="M2 21h20M4 21V10h6M10 21V3h9v18M13 7h3m-3 4h3m-3 4h3M7 14v3" />
+                      </g></svg></span
                   >Cities</span
                 ></label
               >
@@ -165,6 +157,24 @@
                   >Population</span
                 ></label
               >
+              <label class="mode-tile">
+                <input type="radio" name="mode" value="flag" />
+                <span class="mode-face">
+                  <span class="mode-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+                      <path d="M5 21V3m0 1h15l-4 5 4 5H5" />
+                    </svg>
+                  </span>Flags</span>
+              </label>
+              <label class="mode-tile">
+                <input type="radio" name="mode" value="silhouette" />
+                <span class="mode-face">
+                  <span class="mode-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="m3 9 2-5 5 1 4-3 3 4 5 1-3 5-4 1-1 5-6 4-2-5 2-4zM18 17l3-1-1 5-3-1z" />
+                    </svg>
+                  </span>Silhouettes</span>
+              </label>
             </div>
           </fieldset>
           <p id="modeDescription" aria-live="polite"></p>
@@ -186,11 +196,12 @@
                 <option value="Oceania">Oceania</option>
               </select></label
             ><label
-              >Round length<select id="count">
+              >Round<select id="count">
                 <option value="10">10 questions</option>
                 <option value="20" selected>20 questions</option>
                 <option value="50">50 questions</option>
                 <option value="timed">60-second challenge</option>
+                <option value="survival">Survival · 3 lives</option>
               </select></label
             >
             <div class="game-actions">
@@ -200,6 +211,8 @@
               </button>
             </div>
           </div>
+          <p id="survivalHelp" hidden>Each mistake or skip costs one life. Keep going until you lose all three.</p>
+          <p id="selectedBest" aria-live="polite" hidden></p>
         </section>
         <section class="card" id="study">
           <h2>My review list</h2>
@@ -241,6 +254,10 @@
               <tbody id="modeStatsRows"></tbody>
             </table>
           </details>
+          <details id="personalBests" hidden>
+            <summary>Personal bests</summary>
+            <ul id="bestList"></ul>
+          </details>
           <button type="button" id="clearStatistics" disabled>
             Clear statistics
           </button>
@@ -277,6 +294,22 @@
           <details>
             <summary>Map, coverage and sources</summary>
             <p>
+              <a href="https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg">Flag of Mexico</a>
+              · Omar Alejandro Covarrubias Neri, Wikimedia Commons.
+            </p>
+            <p>
+              Vector flags from
+              <a href="https://flagpedia.net/download/vector">Flagpedia</a>
+              · <a href="https://commons.wikimedia.org/wiki/File:State_flag_of_Peru.svg">Peru</a>
+              · <a href="https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela_(state).svg">Venezuela</a>
+            </p>
+            <p>Silhouettes show the main territory using simplified Natural Earth 1:10m outlines.</p>
+            <p>
+              Flag explanations draw mainly on
+              <a href="https://github.com/factbook/factbook.json/tree/144d6977b2b01ac1cbd220de754c0a005616760b">The World Factbook</a>.
+              Some meanings are traditional interpretations.
+            </p>
+            <p>
               Population estimates for 1 July 2023 are from the
               <a href="https://nationsinquiry.com/datasets/population/2023"
                 >Nations Inquiry 2023 dataset</a
@@ -307,7 +340,7 @@
               >. Indonesia: Jakarta until a transfer decree takes effect.
             </p>
           </details>
-          <p>commit <code>%VITE_BUILD_ID%</code></p>
+          <p>Atlas 1.1 · commit <code>%VITE_BUILD_ID%</code></p>
         </footer>
       </div>
       <section id="game" class="card" hidden>
@@ -327,10 +360,22 @@
             </svg>
           </button>
         </div>
-        <div class="track"><div id="bar"></div></div>
+        <div class="track" id="track"><div id="bar"></div></div>
         <div class="prompt">
           <div class="eyebrow" id="kind"></div>
           <h2 id="question" aria-live="polite">World map</h2>
+        </div>
+        <div id="picture" role="group" aria-labelledby="question" hidden>
+          <div id="flagViewport" hidden>
+            <img id="flag" alt="" draggable="false" />
+          </div>
+          <div id="flagControls" class="mapcontrols" hidden>
+            <button type="button" id="flagIn" aria-label="Zoom in" aria-controls="flagViewport">+</button>
+            <button type="button" id="flagOut" aria-label="Zoom out" aria-controls="flagViewport">−</button>
+          </div>
+          <svg id="silhouette" viewBox="-6 -6 412 412" aria-hidden="true" hidden>
+            <use id="outline" fill-rule="evenodd" />
+          </svg>
         </div>
         <div class="mapbox" id="mapbox">
           <svg
@@ -392,6 +437,14 @@
             <div id="feedbackBody">
               <p id="expectedAnswer"></p>
               <p id="answerDetail"></p>
+              <div id="flagNote" hidden>
+                <strong>Flag symbols</strong>
+                <p id="flagMeaning"></p>
+                <details id="emblemDetail" hidden>
+                  <summary>See the coat of arms up close</summary>
+                  <div><img id="emblem" alt="" /></div>
+                </details>
+              </div>
               <span id="streak" class="streak" hidden></span>
             </div>
           </div>
@@ -402,6 +455,7 @@
         <div class="eyebrow">Game summary</div>
         <h2 id="resultTitle" tabindex="-1">Results</h2>
         <div class="resultnum" id="total"></div>
+        <p id="resultBest" hidden></p>
         <p id="breakdown"></p>
         <div class="actions">
           <button id="retry" class="primary">Retry mistakes</button>

@@ -1,9 +1,11 @@
 import { language, t, number, initLanguages, descriptions } from "./i18n.js";
 import DATA from "./data.json";
+import flagNotes from "./flag-notes.json";
 import { initSound, playSound } from "./sound.js";
 import {
   normalize,
   terms,
+  countryAnswer,
   validAnswer,
   capitalPrompt,
   clarification,
@@ -19,8 +21,11 @@ const $ = (id) => document.getElementById(id),
   C = DATA.countries,
   byId = new Map(C.map((c) => [c.id, c])),
   ns = "http://www.w3.org/2000/svg";
-const modes = ["name", "click", "capital", "city", "population"];
+const modes = ["name", "click", "capital", "city", "population", "flag", "silhouette"];
 const labels = {
+  mix: "Mixed",
+  flag: "Identify a flag",
+  silhouette: "Identify a silhouette",
   name: "Identify a country",
   click: "Locate a country",
   capital: "Find the capital",
@@ -118,11 +123,14 @@ const regions = {
   Oceania: [103, -13, 135, 66],
 };
 const STORE = "atlas.progress.v1";
+const BESTS = "atlas.bests.v1";
 let records = {},
+  bests = {},
   storageOK = true;
 function loadRecords() {
   try {
     records = JSON.parse(localStorage.getItem(STORE) || "{}") || {};
+    bests = JSON.parse(localStorage.getItem(BESTS) || "{}") || {};
   } catch {
     storageOK = false;
   }
@@ -135,6 +143,9 @@ let questions = [],
   view,
   base,
   sessionRegion = "World",
+  roundKey = null,
+  lives = null,
+  newBest = false,
   score = 0,
   mapReveal = null;
 const svg = $("map"),
@@ -643,7 +654,7 @@ svg.addEventListener("lostpointercapture", (e) => {
   if (e.target === svg) pointerEnd(e, true);
 });
 window.addEventListener("resize", () => {
-  if (!$("game").hidden && view) {
+  if (!$("game").hidden && !$("mapbox").hidden && view) {
     if (!manualView) {
       resetView();
       return;
@@ -706,7 +717,7 @@ function returnToMenu() {
 }
 $("resume").onclick = () => {
   showScreen("game");
-  draw();
+  if (!$("mapbox").hidden) draw();
   runTimer();
   focusGameControl();
 };
@@ -719,19 +730,80 @@ function updateFormatSetting() {
   const mode = selectedMode();
   $("formatLabel").hidden = mapQuestion(mode);
   $("modeDescription").textContent = t(descriptions[mode], { radius: cityRadiusKm });
+  $("survivalHelp").hidden = $("count").value !== "survival";
+  const key = selectedKey();
+  $("selectedBest").hidden = !bests[key];
+  $("selectedBest").textContent = bests[key] ? bestMessage(key) : "";
 }
-$("mode").onchange = updateFormatSetting;
-updateFormatSetting();
+for (const id of ["mode", "format", "region", "count"])
+  $(id).onchange = updateFormatSetting;
+
+function selectedKey() {
+  const mode = selectedMode();
+  const format = mapQuestion(mode) ? 0 : Number($("format").value);
+  const region = $("region").value;
+  const count = $("count").value;
+  // Some regions contain fewer countries than the requested round length.
+  const pool = mode === "city" ? cities : C;
+  const size = pool.filter(
+    (c) => region === "World" || (c.country ?? c).region === region,
+  ).length;
+  const length = Number(count) ? Math.min(Number(count), size) : count;
+  return [mode, region, format, length].join(":");
+}
+
+function bestScore(key) {
+  const length = Number(key.split(":")[3]);
+  return number(bests[key]) + (length ? " / " + length : "");
+}
+
+function bestMessage(key, improved = false) {
+  return t(improved ? "New personal best: {score}!" : "Personal best: {score}", {
+    score: bestScore(key),
+  });
+}
+
+function renderBests() {
+  $("personalBests").hidden = !Object.keys(bests).length;
+  const list = $("bestList");
+  list.replaceChildren();
+  for (const key of Object.keys(bests)) {
+    const [mode, region, format, length] = key.split(":");
+    const parts = [t(labels[mode]), t(region)];
+    if (!mapQuestion(mode))
+      parts.push(t(format === "0" ? "Type an answer" : format + " choices"));
+    if (!Number(length))
+      parts.push(t(length === "timed" ? "60-second challenge" : "Survival · 3 lives"));
+    const li = document.createElement("li");
+    const value = document.createElement("strong");
+    value.textContent = bestScore(key);
+    li.append(parts.join(" · "), value);
+    list.append(li);
+  }
+}
+
+function saveBest() {
+  if (!roundKey || score <= (bests[roundKey] ?? 0)) return;
+  newBest = true;
+  bests[roundKey] = score;
+  try {
+    localStorage.setItem(BESTS, JSON.stringify(bests));
+  } catch {
+    storageOK = false;
+  }
+}
 
 function start(retry) {
   pauseTimer();
+  roundKey = retry ? null : selectedKey();
+  newBest = false;
+  lives = !retry && $("count").value === "survival" ? 3 : null;
   timer =
     !retry && $("count").value === "timed"
       ? {
           remaining: roundDuration,
           deadline: null,
           interval: null,
-          poolSize: 0,
         }
       : null;
   sessionRegion = retry?.region || $("region").value;
@@ -746,7 +818,7 @@ function start(retry) {
     );
     const countryPool = shuffled(C.filter(inZone));
     const pool = mode === "city" ? cityPool : countryPool;
-    const count = timer ? pool.length : Number($("count").value);
+    const count = timer || lives ? pool.length : Number($("count").value);
     const order = shuffled(modes);
     let cityIndex = 0;
     questions = pool.slice(0, count).map((item, i) => {
@@ -766,7 +838,6 @@ function start(retry) {
   history = [];
   score = 0;
   idx = 0;
-  if (timer) timer.poolSize = questions.length;
   playSound("start");
   showScreen("game");
   show();
@@ -803,7 +874,9 @@ function renderStatistics() {
   $("statCorrect").textContent = number(correct);
   $("statAccuracy").textContent = played ? accuracy(correct, played) : "—";
   $("modeStats").hidden = !played;
-  $("clearStatistics").disabled = !played;
+  renderBests();
+  updateFormatSetting();
+  $("clearStatistics").disabled = !played && $("personalBests").hidden;
   const rows = $("modeStatsRows");
   rows.replaceChildren();
   for (const [mode, total] of totals) {
@@ -879,7 +952,7 @@ $("clearStatistics").onclick = () => {
   if (
     !confirm(
       t(
-        "Reset all quiz statistics on this device? Your review list will be kept.",
+        "Reset all quiz statistics and personal bests on this device? Your review list will be kept.",
       ),
     )
   )
@@ -891,18 +964,20 @@ $("clearStatistics").onclick = () => {
   }
   try {
     localStorage.setItem(STORE, JSON.stringify(remaining));
+    localStorage.removeItem(BESTS);
   } catch {
     alert(t("Could not save the reset on this device."));
     return;
   }
   records = remaining;
+  bests = {};
   renderStatistics();
   renderStudy();
 };
 window.addEventListener("storage", (event) => {
   if (
     event.storageArea !== localStorage ||
-    (event.key !== STORE && event.key !== null)
+    (event.key !== STORE && event.key !== BESTS && event.key !== null)
   )
     return;
   loadRecords();
@@ -918,8 +993,16 @@ function clearPaint() {
 }
 function update() {
   $("score").textContent = t("Score: ") + score + " / " + history.length;
+  $("track").hidden = lives !== null;
+  $("progress").classList.toggle("lives", lives !== null);
+  if (lives !== null) $("progress").setAttribute("role", "status");
+  else $("progress").removeAttribute("role");
+  $("progress").removeAttribute("aria-label");
   if (timer) {
     renderClock();
+  } else if (lives !== null) {
+    $("progress").textContent = "♥".repeat(lives) + "♡".repeat(3 - lives);
+    $("progress").setAttribute("aria-label", t("Lives left: {count}", { count: lives }));
   } else {
     $("progress").textContent = `Question ${idx + 1} / ${questions.length}`;
     $("bar").style.width = `${(100 * history.length) / questions.length}%`;
@@ -966,6 +1049,8 @@ function renderQuestionText() {
   const name = displayName(c);
   const capital = capitalPrompt(c);
   const prompts = {
+    flag: t("Which country does this flag belong to?"),
+    silhouette: t("Which country has this outline?"),
     name: t("Which country is highlighted?"),
     capital: t(capital, { name }),
     city: t("Where is {name}?", { name }),
@@ -1021,6 +1106,47 @@ function focusGameControl() {
   control.focus({ preventScroll: true });
   if (locked) $("correction").scrollIntoView({ block: "nearest", behavior: "instant" });
 }
+const flagViewport = $("flagViewport");
+const flagImage = $("flag");
+let flagZoom = 1;
+function zoomFlag(level) {
+  const { clientWidth: width, clientHeight: height } = flagViewport;
+  const x = (flagViewport.scrollLeft + width / 2) / (flagViewport.scrollWidth || 1);
+  const y = (flagViewport.scrollTop + height / 2) / (flagViewport.scrollHeight || 1);
+  flagZoom = level;
+  $("flagIn").disabled = level >= 8;
+  $("flagOut").disabled = level <= 1;
+  if (level === 1) {
+    flagViewport.removeAttribute("tabindex");
+    flagImage.style.removeProperty("width");
+    flagImage.style.removeProperty("height");
+    flagViewport.scrollLeft = flagViewport.scrollTop = 0;
+    return;
+  }
+  // Resize the SVG at its natural aspect ratio so the browser redraws fine lines.
+  const ratio = flagImage.naturalWidth / flagImage.naturalHeight;
+  const scaledWidth = Math.min(width * 0.94, height * 0.86 * ratio) * level;
+  flagImage.style.width = scaledWidth + "px";
+  flagImage.style.height = "auto";
+  flagViewport.tabIndex = 0;
+  flagViewport.scrollLeft = x * flagViewport.scrollWidth - width / 2;
+  flagViewport.scrollTop = y * flagViewport.scrollHeight - height / 2;
+}
+$("flagIn").onclick = () => zoomFlag(flagZoom * 2);
+$("flagOut").onclick = () => zoomFlag(flagZoom / 2);
+flagImage.onload = () => {
+  $("flagIn").disabled = false;
+};
+flagViewport.addEventListener("pointerdown", (event) => {
+  if (flagZoom > 1 && event.pointerType === "mouse" && event.button === 0)
+    flagViewport.setPointerCapture(event.pointerId);
+});
+flagViewport.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "mouse" && flagViewport.hasPointerCapture(event.pointerId)) {
+    flagViewport.scrollLeft -= event.movementX;
+    flagViewport.scrollTop -= event.movementY;
+  }
+});
 function show() {
   locked = false;
   mapReveal = null;
@@ -1029,6 +1155,18 @@ function show() {
   const { c, mode } = questions[idx];
   const choiceCount = questions[idx].format;
   const typing = !mapQuestion(mode) && !choiceCount;
+  const picture = mode === "flag" || mode === "silhouette";
+  $("picture").hidden = !picture;
+  $("mapbox").hidden = $("legend").hidden = picture;
+  flagViewport.hidden = $("flagControls").hidden = mode !== "flag";
+  $("silhouette").toggleAttribute("hidden", mode !== "silhouette");
+  if (mode === "flag") {
+    zoomFlag(1);
+    $("flagIn").disabled = true;
+    flagImage.src = "./flags/" + c.id + ".svg";
+  }
+  if (mode === "silhouette")
+    $("outline").setAttribute("href", "./silhouettes.svg#" + c.id);
   $("capitalMarkers").setAttribute(
     "display",
     mode === "capital" ? "inline" : "none",
@@ -1075,8 +1213,14 @@ function show() {
   $("skip").hidden = false;
   $("next").hidden = true;
   $("feedback").hidden = true;
-  resetView();
-  if (!mapQuestion(mode)) paint(c.id, "target");
+  $("flagNote").hidden = true;
+  $("flagMeaning").textContent = "";
+  $("emblemDetail").open = false;
+  $("emblemDetail").hidden = true;
+  if (!picture) {
+    resetView();
+    if (!interactive) paint(c.id, "target");
+  }
   update();
   window.scrollTo(0, 0);
   focusGameControl();
@@ -1117,7 +1261,7 @@ function respond(raw, skip = false) {
   if (locked || timeExpired()) return;
   const { c, mode } = questions[idx];
   if (!skip && !mapQuestion(mode) && !raw.trim()) return;
-  if (!skip && mode === "name" && !questions[idx].format) {
+  if (!skip && countryAnswer(mode) && !questions[idx].format) {
     const hint = clarification(c, raw);
     if (hint) {
       $("answer").setCustomValidity(t(hint));
@@ -1169,6 +1313,7 @@ function respond(raw, skip = false) {
     estimate,
   });
   if (ok) score++;
+  else if (lives !== null) lives--;
   record(c, mode, ok, questions[idx].format);
   if (mode === "click" && !ok) {
     if (skip) view = countryView({ c, mode });
@@ -1260,23 +1405,29 @@ function renderFeedback(q) {
   }
   $("expectedAnswer").textContent = expected;
   $("answerDetail").textContent = details.join(" ");
+  $("flagNote").hidden = q.mode !== "flag";
+  $("flagMeaning").textContent = q.mode === "flag" ? flagNotes[q.c.id][language] : "";
+  $("emblemDetail").hidden = q.mode !== "flag" || q.c.id !== "MEX";
+  if (!$("emblemDetail").hidden) $("emblem").src = $("flag").src;
   let streak = 0;
   for (let i = history.length - 1; i >= 0 && history[i].ok; i--) streak++;
   $("streak").hidden = streak < 2;
   $("streak").textContent = streak >= 2 ? streak + t(" correct in a row!") : "";
   feedback.hidden = false;
-  $("next").textContent = t(
-    !timer && idx + 1 === questions.length ? "See results" : "Next",
-  );
+  const last =
+    lives === 0 || (!timer && lives === null && idx + 1 === questions.length);
+  $("next").textContent = t(last ? "See results" : "Next");
 }
 
 function renderResults() {
   $("resultTitle").textContent = t(
-    timer
-      ? "Time’s up!"
-      : score === history.length
-        ? "Perfect game!"
-        : "Game complete!",
+    lives === 0
+      ? "Out of lives!"
+      : timer
+        ? "Time’s up!"
+        : score === history.length
+          ? "Perfect game!"
+          : "Game complete!",
   );
   $("total").textContent = history.length
     ? score +
@@ -1286,6 +1437,11 @@ function renderResults() {
       number(score / history.length, { style: "percent" })
     : t("No questions answered.");
   const parts = [];
+  $("resultBest").hidden = !roundKey || !bests[roundKey];
+  $("resultBest").textContent = $("resultBest").hidden
+    ? ""
+    : bestMessage(roundKey, newBest);
+  $("resultBest").classList.toggle("improved", newBest);
   for (const mode of modes) {
     const rows = history.filter((q) => q.mode === mode);
     if (rows.length)
@@ -1331,6 +1487,7 @@ function finish() {
   pauseTimer();
   idx = questions.length;
   locked = true;
+  saveBest();
   showScreen("results");
   renderResults();
   $("resultTitle").focus({ preventScroll: true });
@@ -1351,9 +1508,13 @@ $("skip").onclick = () => respond("", true);
 function advance() {
   if (!locked || idx >= questions.length || timeExpired()) return;
   idx++;
-  if (timer && idx === questions.length)
-    questions.push(...shuffled(questions.slice(0, timer.poolSize)));
-  if (idx === questions.length) finish();
+  if ((timer || lives) && idx === questions.length) {
+    const previous = questions.at(-1);
+    questions = shuffled(questions);
+    if (questions[0] === previous) questions.push(questions.shift());
+    idx = 0;
+  }
+  if (lives === 0 || idx === questions.length) finish();
   else {
     playSound("next");
     show();
@@ -1388,7 +1549,6 @@ function setOffline(message) {
   $("offlineStatus").textContent = t(message);
 }
 function refreshLanguage() {
-  updateFormatSetting();
   renderStudy();
   renderStatistics();
   setOffline(offlineMessage);

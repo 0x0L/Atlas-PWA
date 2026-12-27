@@ -1,0 +1,790 @@
+{
+  "AFG": {
+    "fr": "Ce tricolore est celui de la République islamique d’Afghanistan avant 2021. L’emblème blanc représente une mosquée et le rouge évoque la lutte pour l’indépendance.",
+    "en": "This tricolour was used by the Islamic Republic of Afghanistan before 2021. The white emblem depicts a mosque and red recalls the fight for independence."
+  },
+  "ZAF": {
+    "fr": "Les deux branches du Y vert se rejoignent pour évoquer les différentes communautés du pays qui avancent ensemble.",
+    "en": "The arms of the green Y come together to show the country’s diverse communities moving forward as one."
+  },
+  "ALB": {
+    "fr": "L’aigle noir à deux têtes sur fond rouge reprend l’emblème de Skanderbeg, figure de la résistance aux Ottomans.",
+    "en": "The black double-headed eagle on red recalls the emblem of Skanderbeg, who led resistance to Ottoman rule."
+  },
+  "DZA": {
+    "fr": "Le croissant et l’étoile rouges sont des symboles de l’islam. Ils relient le vert de l’islam au blanc de la paix.",
+    "en": "The red crescent and star are Islamic symbols. They span the green of Islam and the white of peace."
+  },
+  "DEU": {
+    "fr": "Le noir, le rouge et l’or rappellent les mouvements du XIXᵉ siècle qui réclamaient l’unité et la liberté allemandes.",
+    "en": "Black, red and gold recall the 19th-century movements for German unity and freedom."
+  },
+  "AND": {
+    "fr": "Les quatre quartiers de l’écu rappellent les liens historiques avec Urgell, Foix, le Béarn et la Catalogne.",
+    "en": "The four quarters of the shield recall historic ties with Urgell, Foix, Béarn and Catalonia."
+  },
+  "AGO": {
+    "fr": "La roue dentée représente les ouvriers et la machette les paysans. Le noir évoque le continent africain.",
+    "en": "The cogwheel represents industrial workers and the machete represents farmers. Black stands for Africa."
+  },
+  "ATG": {
+    "fr": "Le soleil levant annonce une ère nouvelle. Le bleu et le blanc évoquent la mer et les plages.",
+    "en": "The rising sun heralds a new era. Blue and white evoke the sea and sandy beaches."
+  },
+  "SAU": {
+    "fr": "L’inscription blanche sur fond vert est la profession de foi musulmane, la chahada. Un sabre la souligne.",
+    "en": "The white inscription on green is the Shahada, the Islamic declaration of faith. A sword runs beneath it."
+  },
+  "ARG": {
+    "fr": "Le Soleil de Mai, avec son visage et ses rayons dorés, rappelle la révolution de mai 1810 à Buenos Aires.",
+    "en": "The Sun of May, with its face and golden rays, recalls the May 1810 revolution in Buenos Aires."
+  },
+  "ARM": {
+    "fr": "Le bleu évoque un ciel paisible. L’orange rend hommage au travail et à la créativité du peuple arménien.",
+    "en": "Blue evokes peaceful skies, while orange honours the work and creativity of the Armenian people."
+  },
+  "AUS": {
+    "fr": "Les étoiles de droite dessinent la Croix du Sud. La grande étoile sous le drapeau britannique symbolise la fédération.",
+    "en": "The stars on the right trace the Southern Cross. The large star below the British flag represents the federation."
+  },
+  "AUT": {
+    "fr": "Selon la légende, la bande blanche rappelle la tunique d’un duc, restée blanche sous sa ceinture après une bataille.",
+    "en": "Legend has it that the white stripe recalls the part of a duke’s tunic his belt kept clean during battle."
+  },
+  "AZE": {
+    "fr": "Le bleu évoque les racines turciques du pays, le rouge la modernisation et le vert l’islam.",
+    "en": "Blue reflects the country’s Turkic roots, red stands for modernisation and green for Islam."
+  },
+  "BHS": {
+    "fr": "La bande dorée figure les plages entre deux étendues de mer turquoise. Le triangle noir symbolise la force du peuple.",
+    "en": "The gold stripe shows the beaches between two stretches of turquoise sea. The black triangle stands for the people’s strength."
+  },
+  "BHR": {
+    "fr": "Les cinq pointes blanches qui découpent le fond rouge représentent les cinq piliers de l’islam.",
+    "en": "The five white points cutting into the red field stand for the five pillars of Islam."
+  },
+  "BGD": {
+    "fr": "Le disque rouge évoque le soleil levant et les sacrifices de l’indépendance. Le vert représente la végétation.",
+    "en": "The red disc evokes the rising sun and the sacrifices made for independence. Green represents lush vegetation."
+  },
+  "BRB": {
+    "fr": "Le trident au manche brisé marque la rupture avec le passé colonial. L’or évoque le sable, le bleu la mer et le ciel.",
+    "en": "The broken trident marks a break with colonial rule. Gold evokes sand, and blue the sea and sky."
+  },
+  "BEL": {
+    "fr": "Les trois couleurs viennent des armoiries du Brabant, où un lion d’or aux griffes rouges se détache sur fond noir.",
+    "en": "The colours come from the arms of Brabant, which show a gold lion with red claws on a black field."
+  },
+  "BLZ": {
+    "fr": "Le disque blanc porte les armoiries du pays. L’acajou et les outils rappellent le commerce du bois.",
+    "en": "The white disc bears the national arms. The mahogany tree and tools recall the timber trade."
+  },
+  "BEN": {
+    "fr": "Le vert vertical représente l’espoir. À droite, le jaune évoque la richesse et le rouge le courage.",
+    "en": "The vertical green stripe stands for hope. On the right, yellow represents wealth and red represents courage."
+  },
+  "BTN": {
+    "fr": "Le dragon blanc s’appelle Druk, le dragon du tonnerre. Le jaune représente la monarchie et l’orange la tradition bouddhiste.",
+    "en": "The white dragon is Druk, the Thunder Dragon. Yellow represents the monarchy and orange the Buddhist tradition."
+  },
+  "BLR": {
+    "fr": "La bande à gauche reprend un motif de broderie traditionnelle. Le vert rappelle les forêts du pays.",
+    "en": "The pattern on the left comes from traditional embroidery. Green recalls the country’s forests."
+  },
+  "BOL": {
+    "fr": "Le rouge rend hommage aux héros de l’indépendance, le jaune aux richesses minières et le vert aux terres fertiles.",
+    "en": "Red honours the heroes of independence, yellow stands for mineral wealth and green for fertile land."
+  },
+  "BIH": {
+    "fr": "Le triangle jaune rappelle la forme du pays. Ses trois sommets évoquent les Bosniaques, les Croates et les Serbes.",
+    "en": "The yellow triangle echoes the country’s shape. Its three corners represent Bosniaks, Croats and Serbs."
+  },
+  "BWA": {
+    "fr": "Le bleu représente la pluie, précieuse dans ce pays sec. Le noir et le blanc symbolisent l’harmonie entre les communautés.",
+    "en": "Blue represents rainfall, precious in this dry country. Black and white symbolise harmony between communities."
+  },
+  "BRA": {
+    "fr": "Le disque bleu représente le ciel de Rio de Janeiro en 1889. La bande blanche porte la devise « Ordem e Progresso » (« Ordre et progrès »).",
+    "en": "The blue globe shows the sky over Rio de Janeiro in 1889. The white band reads “Ordem e Progresso” (“Order and Progress”)."
+  },
+  "BRN": {
+    "fr": "Le jaune est la couleur du sultan. Les deux bandes diagonales, blanche et noire, représentent ses principaux ministres.",
+    "en": "Yellow is the sultan’s colour. The white and black diagonal stripes represent his chief ministers."
+  },
+  "BGR": {
+    "fr": "Le blanc évoque la paix, le vert les terres agricoles et le rouge les luttes pour l’indépendance.",
+    "en": "White evokes peace, green represents farmland and red recalls the struggle for independence."
+  },
+  "BFA": {
+    "fr": "L’étoile jaune unit deux bandes aux couleurs panafricaines. Le rouge rappelle les luttes du pays et le vert évoque l’abondance.",
+    "en": "The yellow star joins two bands in Pan-African colours. Red recalls the country’s struggles and green represents abundance."
+  },
+  "BDI": {
+    "fr": "Les trois étoiles rappellent les trois mots de la devise nationale, « Unité, Travail, Progrès ». La croix blanche évoque la paix.",
+    "en": "The three stars recall the national motto, “Unity, Work, Progress”. The white cross evokes peace."
+  },
+  "CPV": {
+    "fr": "Les dix étoiles représentent les dix îles principales du Cap-Vert. Le bleu évoque l’Atlantique et le ciel.",
+    "en": "The ten stars represent Cabo Verde’s ten main islands. Blue evokes the Atlantic and the sky."
+  },
+  "KHM": {
+    "fr": "Le monument blanc aux trois tours représente le temple d’Angkor Vat, témoin de la civilisation khmère.",
+    "en": "The three white towers depict Angkor Wat, a temple that recalls the heritage of the Khmer civilisation."
+  },
+  "CMR": {
+    "fr": "L’étoile jaune symbolise l’unité. Le vert rappelle les forêts du sud et le jaune les savanes du nord.",
+    "en": "The yellow star stands for unity. Green recalls the southern forests and yellow the northern savannas."
+  },
+  "CAN": {
+    "fr": "La feuille rouge est celle de l’érable, emblème canadien depuis bien avant l’adoption de ce drapeau en 1965.",
+    "en": "The red leaf comes from the maple tree, a Canadian emblem long before this flag was adopted in 1965."
+  },
+  "CHL": {
+    "fr": "L’étoile blanche sert de guide symbolique au pays. Le bleu évoque le ciel et le blanc la neige des Andes.",
+    "en": "The white star is a symbolic guide for the country. Blue evokes the sky and white the snow of the Andes."
+  },
+  "CHN": {
+    "fr": "La grande étoile représente le Parti communiste chinois. Les quatre petites étoiles figurent les groupes sociaux réunis autour de lui.",
+    "en": "The large star represents the Chinese Communist Party. The four smaller stars stand for social groups united around it."
+  },
+  "CYP": {
+    "fr": "La carte de l’île est couleur cuivre, un métal extrait à Chypre depuis l’Antiquité. Les rameaux d’olivier appellent à la paix.",
+    "en": "The island is shown in copper, a metal mined there since antiquity. The olive branches call for peace."
+  },
+  "COL": {
+    "fr": "Selon une lecture populaire, le jaune représente l’or, le bleu les mers et le rouge le sang versé pour l’indépendance.",
+    "en": "One popular reading links yellow to gold, blue to the seas and red to the blood shed for independence."
+  },
+  "COM": {
+    "fr": "Les quatre bandes et les quatre étoiles évoquent les quatre îles de l’archipel. Le croissant représente l’islam.",
+    "en": "The four stripes and four stars recall the four islands of the archipelago. The crescent represents Islam."
+  },
+  "COG": {
+    "fr": "La diagonale jaune évoque l’amitié. Le triangle vert rappelle les forêts et l’agriculture du pays.",
+    "en": "The yellow diagonal stands for friendship. The green triangle recalls the country’s forests and agriculture."
+  },
+  "COD": {
+    "fr": "L’étoile jaune symbolise l’unité et l’espoir d’un avenir meilleur. Le bleu ciel représente la paix.",
+    "en": "The yellow star symbolises unity and the hope of a better future. Sky blue represents peace."
+  },
+  "PRK": {
+    "fr": "L’étoile rouge sur fond blanc évoque le socialisme. La grande bande rouge rappelle la tradition révolutionnaire du pays.",
+    "en": "The red star on white represents socialism. The wide red band recalls the country’s revolutionary tradition."
+  },
+  "KOR": {
+    "fr": "Le cercle rouge et bleu, le taegeuk, représente l’équilibre du yin et du yang. Les quatre trigrammes évoquent le ciel, la terre, l’eau et le feu.",
+    "en": "The red and blue taegeuk represents the balance of yin and yang. The four trigrams stand for heaven, earth, water and fire."
+  },
+  "CRI": {
+    "fr": "Le rouge central évoque la générosité du peuple. Le blanc représente la paix et le bleu le ciel.",
+    "en": "The red centre stripe evokes the generosity of the people. White represents peace and blue the sky."
+  },
+  "CIV": {
+    "fr": "L’orange rappelle les savanes du nord et le vert les forêts du sud. Entre eux, le blanc symbolise la paix.",
+    "en": "Orange recalls the northern savannas and green the southern forests. Between them, white symbolises peace."
+  },
+  "HRV": {
+    "fr": "Le damier rouge et blanc est l’emblème historique de la Croatie. Les cinq petits écus qui le couronnent rappellent son histoire régionale.",
+    "en": "The red and white chequerboard is Croatia’s historic emblem. Five smaller shields above it recall the country’s regional history."
+  },
+  "CUB": {
+    "fr": "Les trois bandes bleues évoquent les anciennes divisions de l’île, à l’ouest, au centre et à l’est. L’étoile blanche symbolise l’indépendance.",
+    "en": "The three blue stripes recall the island’s former western, central and eastern divisions. The white star stands for independence."
+  },
+  "DNK": {
+    "fr": "La croix blanche décalée vers la hampe est la croix nordique. Le drapeau danois a servi de modèle à ses voisins scandinaves.",
+    "en": "The white cross shifted towards the pole is the Nordic cross. Denmark’s flag inspired its Scandinavian neighbours."
+  },
+  "DJI": {
+    "fr": "L’étoile rouge évoque la lutte pour l’indépendance et l’unité du pays. Le triangle blanc représente la paix.",
+    "en": "The red star recalls the fight for independence and national unity. The white triangle represents peace."
+  },
+  "DMA": {
+    "fr": "Le perroquet au centre est le sisserou, une espèce propre à la Dominique. Les dix étoiles représentent les dix paroisses de l’île.",
+    "en": "The central parrot is the sisserou, found only on Dominica. The ten stars represent the island’s ten parishes."
+  },
+  "EGY": {
+    "fr": "L’aigle doré est l’aigle de Saladin, emblème de l’État. Les trois bandes reprennent les couleurs du drapeau de la Libération arabe.",
+    "en": "The golden bird is the Eagle of Saladin, the state emblem. The stripes use the colours of the Arab Liberation Flag."
+  },
+  "SLV": {
+    "fr": "Les deux bandes bleues évoquent le Pacifique et la mer des Caraïbes qui bordent l’Amérique centrale. Le blanc symbolise la paix.",
+    "en": "The blue stripes evoke the Pacific and the Caribbean on either side of Central America. White stands for peace."
+  },
+  "ARE": {
+    "fr": "Le rouge vertical relie les trois bandes horizontales et symbolise l’unité des émirats. L’ensemble reprend les quatre couleurs panarabes.",
+    "en": "The vertical red stripe links the other three bands and symbolises the unity of the emirates. Together they form the four Pan-Arab colours."
+  },
+  "ECU": {
+    "fr": "La large bande jaune évoque le soleil et les richesses du sol. Le bleu rappelle le ciel, les rivières et la mer.",
+    "en": "The wide yellow stripe evokes sunshine and mineral wealth. Blue recalls the sky, rivers and sea."
+  },
+  "ERI": {
+    "fr": "Le triangle vert représente l’agriculture et le bleu les ressources de la mer Rouge. Entre les deux, le rouge rappelle la lutte pour l’indépendance.",
+    "en": "The green triangle represents farming and the blue one the resources of the Red Sea. Red recalls the struggle for independence."
+  },
+  "ESP": {
+    "fr": "L’écu sur la bande jaune réunit les emblèmes des anciens royaumes, dont le château de Castille et le lion du León.",
+    "en": "The shield on the yellow stripe combines emblems of former kingdoms, including Castile’s castle and León’s lion."
+  },
+  "EST": {
+    "fr": "Les trois bandes évoquent un paysage estonien où le bleu du ciel côtoie le noir de la terre et le blanc de la neige.",
+    "en": "The stripes evoke an Estonian landscape, with blue for the sky, black for the soil and white for snow."
+  },
+  "SWZ": {
+    "fr": "Le bouclier et les lances symbolisent la défense du pays. Le noir et le blanc du bouclier évoquent la coexistence pacifique.",
+    "en": "The shield and spears symbolise the defence of the country. Black and white on the shield stand for peaceful coexistence."
+  },
+  "USA": {
+    "fr": "Les treize bandes rappellent les colonies à l’origine du pays. Chaque État a son étoile, soit cinquante au total.",
+    "en": "The thirteen stripes recall the original colonies. Each state has its own star, making fifty in all."
+  },
+  "ETH": {
+    "fr": "Dans le disque bleu de la paix, l’étoile dorée représente l’unité des peuples d’Éthiopie.",
+    "en": "Inside the blue disc of peace, the gold star represents the unity of Ethiopia’s peoples."
+  },
+  "FJI": {
+    "fr": "Le bleu clair rappelle le Pacifique qui entoure les îles. Le drapeau britannique dans le coin rappelle le passé colonial des Fidji.",
+    "en": "Light blue evokes the Pacific surrounding the islands. The British flag in the corner recalls Fiji’s colonial past."
+  },
+  "FIN": {
+    "fr": "La croix nordique est bleue comme les milliers de lacs du pays. Le fond blanc rappelle la neige.",
+    "en": "The Nordic cross is blue like the country’s thousands of lakes. The white background recalls snow."
+  },
+  "FRA": {
+    "fr": "Pendant la Révolution, le bleu et le rouge de Paris ont rejoint le blanc associé à la monarchie pour former le drapeau tricolore.",
+    "en": "During the French Revolution, the blue and red of Paris joined the white associated with the monarchy to form the tricolour."
+  },
+  "GAB": {
+    "fr": "Le jaune représente le soleil et l’équateur qui traverse le Gabon. Le vert évoque la forêt et le bleu l’Atlantique.",
+    "en": "Yellow represents the sun and the equator that crosses Gabon. Green evokes the forest and blue the Atlantic."
+  },
+  "GMB": {
+    "fr": "La bande bleue traverse le drapeau comme le fleuve Gambie traverse le pays. Les filets blancs symbolisent la paix et l’unité.",
+    "en": "The blue stripe crosses the flag like the Gambia River crosses the country. The white lines stand for peace and unity."
+  },
+  "GEO": {
+    "fr": "La grande croix rouge et les quatre petites reprennent un motif du royaume médiéval de Géorgie. D’où son nom de « drapeau aux cinq croix ».",
+    "en": "The large red cross and four smaller ones revive a design from medieval Georgia, giving it the name “Five Cross Flag”."
+  },
+  "GHA": {
+    "fr": "L’étoile noire symbolise la liberté africaine. L’or rappelle les ressources minières du pays, le vert ses forêts.",
+    "en": "The black star symbolises African freedom. Gold recalls the country’s mineral resources and green its forests."
+  },
+  "GRC": {
+    "fr": "La croix blanche évoque le christianisme orthodoxe. On associe souvent les neuf bandes aux neuf syllabes de la devise grecque « La liberté ou la mort ».",
+    "en": "The white cross represents Orthodox Christianity. The nine stripes are often linked to the nine Greek syllables of “Freedom or Death”."
+  },
+  "GRD": {
+    "fr": "Le petit motif à gauche est une noix de muscade, une épice emblématique de l’île. L’étoile centrale représente la capitale, Saint George’s.",
+    "en": "The small shape on the left is a nutmeg, one of the island’s signature spices. The central star represents the capital, St George’s."
+  },
+  "GTM": {
+    "fr": "Les bandes bleues représentent les deux façades maritimes du pays, sur le Pacifique et la mer des Caraïbes. Le blanc évoque la paix.",
+    "en": "The blue bands represent the country’s two coastlines, on the Pacific and the Caribbean. White stands for peace."
+  },
+  "GIN": {
+    "fr": "Le jaune central évoque le soleil et les richesses du sous-sol. Le rouge rappelle les sacrifices pour la liberté, le vert la végétation.",
+    "en": "The yellow centre stripe represents sunshine and mineral wealth. Red recalls sacrifices for freedom and green evokes vegetation."
+  },
+  "GNB": {
+    "fr": "L’étoile noire symbolise l’unité africaine. Le rouge rappelle le combat pour l’indépendance, le jaune le soleil et le vert l’espoir.",
+    "en": "The black star stands for African unity. Red recalls the fight for independence, yellow the sun and green hope."
+  },
+  "GNQ": {
+    "fr": "Le triangle bleu évoque la mer qui relie les îles au continent. Le vert représente les forêts et le blanc la paix.",
+    "en": "The blue triangle evokes the sea connecting the islands to the mainland. Green represents forests and white represents peace."
+  },
+  "GUY": {
+    "fr": "La grande pointe dorée évoque les ressources minières. Son liseré blanc représente les rivières qui traversent la forêt.",
+    "en": "The golden arrowhead represents mineral wealth. Its white border stands for the rivers that run through the forest."
+  },
+  "HTI": {
+    "fr": "Le bleu et le rouge viennent du drapeau français. La tradition haïtienne associe leur union à la lutte commune pour l’indépendance.",
+    "en": "Blue and red come from the French flag. Haitian tradition links their union to the shared struggle for independence."
+  },
+  "HND": {
+    "fr": "Les cinq étoiles évoquent les cinq membres de l’ancienne fédération d’Amérique centrale, dont le Honduras.",
+    "en": "The five stars recall the five members of the former Central American federation, including Honduras."
+  },
+  "HUN": {
+    "fr": "Une tradition populaire associe le rouge à la force, le blanc à la fidélité et le vert à l’espoir.",
+    "en": "A popular tradition links red to strength, white to loyalty and green to hope."
+  },
+  "IND": {
+    "fr": "La roue bleue à vingt-quatre rayons est le chakra d’Ashoka. Elle représente la loi morale et le mouvement de la vie.",
+    "en": "The blue wheel with twenty-four spokes is the Ashoka Chakra. It represents moral law and life in motion."
+  },
+  "IDN": {
+    "fr": "Le rouge du courage surmonte le blanc de la pureté. Ces couleurs remontent au royaume javanais de Majapahit.",
+    "en": "Red for courage sits above white for purity. These colours date back to the Javanese kingdom of Majapahit."
+  },
+  "IRQ": {
+    "fr": "L’inscription verte sur la bande blanche est le takbir, une formule arabe qui signifie « Dieu est le plus grand ».",
+    "en": "The green inscription on the white stripe is the takbir, an Arabic phrase meaning “God is greatest”."
+  },
+  "IRN": {
+    "fr": "L’emblème rouge stylise le mot « Allah ». Le vert représente l’islam et le blanc évoque la paix.",
+    "en": "The red emblem is a stylised rendering of the word “Allah”. Green represents Islam and white evokes peace."
+  },
+  "IRL": {
+    "fr": "Le blanc exprime l’espoir de paix entre deux traditions, le nationalisme irlandais en vert et la tradition orangiste en orange.",
+    "en": "White expresses the hope of peace between two traditions, Irish nationalism in green and the Orange tradition in orange."
+  },
+  "ISL": {
+    "fr": "La croix rouge évoque le feu des volcans. Le blanc rappelle la glace et le bleu l’océan qui entoure l’île.",
+    "en": "The red cross evokes volcanic fire. White recalls ice and blue the ocean surrounding the island."
+  },
+  "ISR": {
+    "fr": "Les bandes bleues rappellent celles du talit, le châle de prière juif. Au centre figure l’étoile de David à six branches.",
+    "en": "The blue stripes echo those of a tallit, a Jewish prayer shawl. The six-pointed Star of David sits in the centre."
+  },
+  "ITA": {
+    "fr": "Le modèle vient du drapeau français. Une explication historique relie le vert à l’uniforme de la garde de Milan, et le blanc et le rouge à la ville.",
+    "en": "The design draws on the French flag. One account links green to the uniform of Milan’s civic guard and white and red to the city."
+  },
+  "JAM": {
+    "fr": "La croix diagonale dorée représente le soleil. Le vert évoque l’espoir et la végétation, le noir les épreuves surmontées.",
+    "en": "The gold diagonal cross represents sunshine. Green evokes hope and vegetation, while black recalls hardships overcome."
+  },
+  "JPN": {
+    "fr": "Le disque rouge représente le soleil. Le nom japonais du drapeau, Hinomaru, signifie « disque solaire ».",
+    "en": "The red circle represents the sun. The Japanese name for the flag, Hinomaru, means “sun disc”."
+  },
+  "JOR": {
+    "fr": "Les sept branches de l’étoile évoquent les sept versets de la première sourate du Coran. Le triangle rouge rappelle la révolte arabe de 1916.",
+    "en": "The star’s seven points recall the seven verses of the opening chapter of the Quran. The red triangle recalls the Arab Revolt of 1916."
+  },
+  "KAZ": {
+    "fr": "L’aigle sous le soleil évoque la liberté. Le motif doré le long de la hampe reprend un ornement traditionnel kazakh.",
+    "en": "The eagle beneath the sun evokes freedom. The gold pattern by the pole is a traditional Kazakh ornament."
+  },
+  "KEN": {
+    "fr": "Le bouclier massaï et les lances croisées représentent la défense de la liberté. Le vert évoque les richesses naturelles.",
+    "en": "The Maasai shield and crossed spears represent the defence of freedom. Green stands for natural wealth."
+  },
+  "KGZ": {
+    "fr": "Au cœur du soleil, les lignes entrecroisées dessinent le toit d’une yourte. Les quarante rayons évoquent les tribus kirghizes.",
+    "en": "The crossing lines inside the sun depict the roof of a yurt. The forty rays recall the Kyrgyz tribes."
+  },
+  "KIR": {
+    "fr": "La frégate survole le soleil levant. Les trois vagues blanches évoquent les trois groupes d’îles de Kiribati.",
+    "en": "A frigatebird flies above the rising sun. The three white waves represent Kiribati’s three island groups."
+  },
+  "KWT": {
+    "fr": "Les quatre couleurs viennent de la tradition panarabe. Le vert évoque les terres fertiles et le blanc la pureté.",
+    "en": "The four colours come from the Pan-Arab tradition. Green evokes fertile fields and white represents purity."
+  },
+  "LAO": {
+    "fr": "Le disque blanc figure la pleine lune au-dessus du Mékong, représenté par la large bande bleue.",
+    "en": "The white disc depicts the full moon over the Mekong River, represented by the wide blue band."
+  },
+  "LSO": {
+    "fr": "Le motif noir est un mokorotlo, chapeau conique traditionnel des Basotho. Le bleu évoque la pluie et le blanc la paix.",
+    "en": "The black shape is a mokorotlo, a traditional conical Basotho hat. Blue represents rain and white represents peace."
+  },
+  "LVA": {
+    "fr": "Une chronique médiévale décrit déjà vers 1280 une bannière rouge traversée d’une bande blanche, ancêtre du motif actuel.",
+    "en": "A medieval chronicle describes a red banner with a white stripe around 1280, an early version of today’s design."
+  },
+  "LBN": {
+    "fr": "Le cèdre vert, emblème du Liban, symbolise la longévité. Le blanc rappelle la neige des montagnes.",
+    "en": "The green cedar, Lebanon’s national emblem, symbolises longevity. White recalls snow on the mountains."
+  },
+  "LBR": {
+    "fr": "Les onze bandes rappellent les signataires de la déclaration d’indépendance. L’étoile blanche évoque la liberté des anciens esclaves.",
+    "en": "The eleven stripes recall the signers of the declaration of independence. The white star evokes freedom for formerly enslaved people."
+  },
+  "LBY": {
+    "fr": "Les bandes évoquent les trois régions historiques, le Fezzan en rouge, la Cyrénaïque en noir et la Tripolitaine en vert.",
+    "en": "The stripes recall the three historic regions, with red for Fezzan, black for Cyrenaica and green for Tripolitania."
+  },
+  "LIE": {
+    "fr": "La couronne princière a été ajoutée en 1937 pour distinguer ce drapeau bleu et rouge de celui d’Haïti.",
+    "en": "The princely crown was added in 1937 to distinguish this blue and red flag from Haiti’s."
+  },
+  "LTU": {
+    "fr": "Le jaune évoque les champs dorés au soleil, le vert les forêts et le rouge le courage de ceux qui ont défendu le pays.",
+    "en": "Yellow evokes sunlit fields, green represents forests and red honours the courage of those who defended the country."
+  },
+  "LUX": {
+    "fr": "Les couleurs viennent des armoiries du Grand-Duc. Le bleu clair de la bande du bas permet de distinguer ce drapeau de celui des Pays-Bas.",
+    "en": "The colours come from the Grand Duke’s arms. The pale blue stripe helps distinguish this flag from that of the Netherlands."
+  },
+  "MKD": {
+    "fr": "Le soleil jaune symbolise la liberté. Ses huit rayons s’élargissent jusqu’aux bords du drapeau rouge.",
+    "en": "The yellow sun symbolises freedom. Its eight rays widen as they reach the edges of the red flag."
+  },
+  "MDG": {
+    "fr": "Le blanc vertical représente la pureté. À droite, le rouge évoque la souveraineté et le vert l’espoir.",
+    "en": "The vertical white stripe stands for purity. On the right, red represents sovereignty and green represents hope."
+  },
+  "MYS": {
+    "fr": "Les quatorze bandes rappellent les treize États et le gouvernement fédéral. L’étoile à quatorze branches symbolise leur unité.",
+    "en": "The fourteen stripes represent the thirteen states and the federal government. The fourteen-pointed star symbolises their unity."
+  },
+  "MWI": {
+    "fr": "Le soleil rouge qui se lève sur la bande noire exprime l’espoir de liberté pour l’Afrique.",
+    "en": "The red sun rising over the black stripe expresses the hope of freedom for Africa."
+  },
+  "MDV": {
+    "fr": "Le croissant blanc représente l’islam. Le rectangle vert figure la paix et la prospérité, le cadre rouge le sacrifice des défenseurs du pays.",
+    "en": "The white crescent represents Islam. Green stands for peace and prosperity, while red honours those who died defending the country."
+  },
+  "MLI": {
+    "fr": "Les bandes verticales reprennent les couleurs panafricaines. Le Mali place le vert près de la hampe, à l’inverse de la Guinée.",
+    "en": "The stripes use Pan-African colours. Mali places green next to the pole, reversing the order on Guinea’s flag."
+  },
+  "MLT": {
+    "fr": "La petite croix de George rappelle la décoration décernée en 1942 à la population maltaise pour son courage pendant la guerre.",
+    "en": "The small George Cross recalls the decoration awarded to the people of Malta in 1942 for their wartime courage."
+  },
+  "MAR": {
+    "fr": "L’étoile verte entrelacée est le sceau de Salomon. On associe ses cinq branches aux cinq piliers de l’islam.",
+    "en": "The interlaced green star is the Seal of Solomon. Its five points are associated with the five pillars of Islam."
+  },
+  "MHL": {
+    "fr": "Les deux bandes obliques représentent les deux chaînes d’îles, Ralik en orange et Ratak en blanc. Le bleu figure le Pacifique.",
+    "en": "The diagonal bands represent the two island chains, Ralik in orange and Ratak in white. Blue stands for the Pacific."
+  },
+  "MUS": {
+    "fr": "Le rouge évoque l’indépendance, le bleu l’océan Indien, le jaune un avenir lumineux et le vert la végétation de l’île.",
+    "en": "Red stands for independence, blue for the Indian Ocean, yellow for a bright future and green for the island’s vegetation."
+  },
+  "MRT": {
+    "fr": "Le vert, le croissant et l’étoile évoquent l’islam. L’or rappelle le sable du Sahara.",
+    "en": "Green, the crescent and the star represent Islam. Gold recalls the sands of the Sahara."
+  },
+  "MEX": {
+    "fr": "Perché sur un figuier de Barbarie, l’aigle tient un serpent dans son bec et sa serre. La scène rappelle la légende de la fondation de Tenochtitlan. En dessous, un ruban tricolore unit des rameaux de chêne et de laurier.",
+    "en": "Perched on a prickly pear cactus, the eagle holds a snake in its beak and talon. The scene recalls the legend of the founding of Tenochtitlan. Below, a tricolour ribbon ties together oak and laurel branches."
+  },
+  "FSM": {
+    "fr": "Les quatre étoiles représentent les États de Yap, Chuuk, Pohnpei et Kosrae. Le bleu figure le Pacifique qui les entoure.",
+    "en": "The four stars stand for the states of Yap, Chuuk, Pohnpei and Kosrae. Blue represents the surrounding Pacific."
+  },
+  "MDA": {
+    "fr": "L’aigle au centre porte un écu orné d’une tête d’aurochs, symbole historique de la Moldavie.",
+    "en": "The eagle carries a shield bearing the head of an aurochs, a historic symbol of Moldavia."
+  },
+  "MCO": {
+    "fr": "Le rouge et le blanc sont les couleurs de la famille Grimaldi. Le drapeau de Monaco est moins allongé que celui de l’Indonésie.",
+    "en": "Red and white are the colours of the Grimaldi family. Monaco’s flag is less elongated than Indonesia’s."
+  },
+  "MNG": {
+    "fr": "Le motif doré est le soyombo, emblème national qui réunit notamment le feu, le soleil et la lune. Le bleu représente le ciel.",
+    "en": "The gold symbol is the soyombo, a national emblem combining fire, the sun and the moon among other elements. Blue represents the sky."
+  },
+  "MNE": {
+    "fr": "L’aigle à deux têtes rappelle les liens historiques entre l’Église et l’État. Le lion sur sa poitrine évoque le pouvoir des princes-évêques.",
+    "en": "The double-headed eagle recalls historic ties between church and state. The lion on its chest evokes the rule of the prince-bishops."
+  },
+  "MOZ": {
+    "fr": "Le triangle rouge rappelle la lutte pour l’indépendance. Le livre, la houe et le fusil représentent l’éducation, l’agriculture et la défense.",
+    "en": "The red triangle recalls the independence struggle. A book, hoe and rifle represent education, farming and defence."
+  },
+  "MMR": {
+    "fr": "La grande étoile blanche représente l’union du pays. Elle relie les trois bandes jaune, verte et rouge, des couleurs déjà utilisées dans les années 1940.",
+    "en": "The large white star represents national unity. It spans the yellow, green and red bands, colours also used in the 1940s."
+  },
+  "NAM": {
+    "fr": "Le bleu représente le ciel et l’Atlantique. La diagonale rouge rend hommage au courage de la population et les filets blancs évoquent la paix.",
+    "en": "Blue represents the sky and the Atlantic. The red diagonal honours the people’s courage and the white lines represent peace."
+  },
+  "NRU": {
+    "fr": "La ligne jaune figure l’équateur. L’étoile juste en dessous situe Nauru au sud de cette ligne, dans le bleu du Pacifique.",
+    "en": "The yellow line marks the equator. The star just below it shows where Nauru lies in the blue Pacific."
+  },
+  "NPL": {
+    "fr": "Les deux fanions portent la lune en haut et le soleil en bas. La bordure bleue exprime un souhait de paix et d’harmonie.",
+    "en": "The two pennants show the moon above and the sun below. The blue border expresses a wish for peace and harmony."
+  },
+  "NIC": {
+    "fr": "Le blanc représente la terre entre deux étendues d’eau, le Pacifique et la mer des Caraïbes, figurées par les bandes bleues.",
+    "en": "White represents the land between two bodies of water, the Pacific and the Caribbean, shown by the blue stripes."
+  },
+  "NER": {
+    "fr": "Le disque orange représente le soleil. La bande orange rappelle le Sahara au nord, la verte les terres fertiles du sud.",
+    "en": "The orange disc stands for the sun. The orange stripe recalls the Sahara in the north and the green stripe the fertile south."
+  },
+  "NGA": {
+    "fr": "Les deux bandes vertes représentent les forêts et les ressources naturelles du Nigeria. Le blanc évoque la paix et l’unité.",
+    "en": "The green stripes represent Nigeria’s forests and natural resources. White stands for peace and unity."
+  },
+  "NOR": {
+    "fr": "La croix nordique associe le rouge et le blanc du Danemark au bleu de la Suède, en souvenir des unions passées de la Norvège.",
+    "en": "The Nordic cross combines Denmark’s red and white with Sweden’s blue, recalling Norway’s former unions with both countries."
+  },
+  "NZL": {
+    "fr": "Les quatre étoiles rouges bordées de blanc dessinent la Croix du Sud, constellation qui situe le pays dans l’hémisphère Sud.",
+    "en": "The four red stars edged in white trace the Southern Cross, a constellation that points to the country’s southern location."
+  },
+  "OMN": {
+    "fr": "L’emblème blanc réunit un poignard traditionnel, le khanjar, et deux sabres croisés. Le vert évoque les montagnes du Djebel Akhdar.",
+    "en": "The white emblem combines a traditional khanjar dagger with two crossed swords. Green recalls the Jebel Akhdar mountains."
+  },
+  "UGA": {
+    "fr": "L’oiseau au centre est une grue royale, emblème national. Le jaune représente le soleil et le rouge la fraternité africaine.",
+    "en": "The bird in the centre is a grey crowned crane, a national emblem. Yellow represents sunshine and red African brotherhood."
+  },
+  "UZB": {
+    "fr": "Le bleu représente le ciel, le blanc la paix et le vert la nature. Les deux fins traits rouges évoquent la force vitale.",
+    "en": "Blue represents the sky, white peace and green nature. The two thin red lines stand for the force of life."
+  },
+  "PAK": {
+    "fr": "Le vert, le croissant et l’étoile évoquent l’islam. La bande blanche représente les minorités religieuses du pays.",
+    "en": "Green, the crescent and the star evoke Islam. The white stripe represents the country’s religious minorities."
+  },
+  "PLW": {
+    "fr": "Le disque jaune représente la pleine lune au-dessus du Pacifique. Aux Palaos, la lune symbolise la paix et la sérénité.",
+    "en": "The yellow disc represents the full moon over the Pacific. In Palau the moon symbolises peace and tranquillity."
+  },
+  "PSE": {
+    "fr": "Le triangle rouge et les bandes noire, blanche et verte reprennent les couleurs de la révolte arabe de 1916.",
+    "en": "The red triangle and the black, white and green stripes use the colours of the Arab Revolt of 1916."
+  },
+  "PAN": {
+    "fr": "Le bleu et le rouge rappellent les deux grands partis historiques du Panama. Le blanc symbolise la paix entre eux.",
+    "en": "Blue and red recall Panama’s two historic political parties. White represents peace between them."
+  },
+  "PNG": {
+    "fr": "L’oiseau de paradis doré évoque la naissance de la nation. Les étoiles blanches dessinent la Croix du Sud.",
+    "en": "The golden bird of paradise evokes the birth of the nation. The white stars trace the Southern Cross."
+  },
+  "PRY": {
+    "fr": "Le drapeau change d’emblème quand on le retourne. Le recto porte les armoiries nationales et le verso le sceau du Trésor.",
+    "en": "The emblem changes when you turn the flag over. The front bears the national arms and the back the seal of the Treasury."
+  },
+  "NLD": {
+    "fr": "La bande supérieure était à l’origine orange, couleur du prince d’Orange. Le rouge l’a progressivement remplacée.",
+    "en": "The top stripe was originally orange, the colour of the Prince of Orange. Red gradually replaced it."
+  },
+  "PER": {
+    "fr": "Dans les armoiries, la vigogne, le quinquina et la corne d’abondance représentent les richesses animales, végétales et minérales du Pérou.",
+    "en": "In the coat of arms, the vicuña, cinchona tree and cornucopia represent Peru’s animal, plant and mineral wealth."
+  },
+  "PHL": {
+    "fr": "Les huit rayons du soleil rappellent les premières provinces en révolte contre l’Espagne. Les trois étoiles figurent les grands groupes d’îles.",
+    "en": "The sun’s eight rays recall the first provinces to revolt against Spain. The three stars represent the main island groups."
+  },
+  "POL": {
+    "fr": "Le blanc et le rouge viennent des armoiries polonaises, où un aigle blanc se détache sur un écu rouge.",
+    "en": "White and red come from the Polish coat of arms, which shows a white eagle on a red shield."
+  },
+  "PRT": {
+    "fr": "Derrière l’écu, le cercle doré représente une sphère armillaire, un instrument d’astronomie qui rappelle les voyages des navigateurs portugais.",
+    "en": "The gold circle behind the shield represents an armillary sphere, an astronomical instrument recalling Portugal’s seafaring history."
+  },
+  "QAT": {
+    "fr": "Les neuf pointes blanches rappellent le rang du Qatar parmi les émirats liés à la Grande-Bretagne par des accords de trêve.",
+    "en": "The nine white points recall Qatar’s place as the ninth emirate to enter a truce arrangement with Britain."
+  },
+  "CAF": {
+    "fr": "La bande rouge traverse quatre bandes horizontales. Le dessin réunit les couleurs du drapeau français et celles du mouvement panafricain.",
+    "en": "The red stripe crosses four horizontal bands. The design combines the colours of the French flag with those of the Pan-African movement."
+  },
+  "DOM": {
+    "fr": "La croix blanche évoque le salut dans la tradition chrétienne. Le bleu représente la liberté et le rouge honore les héros du pays.",
+    "en": "The white cross evokes salvation in Christian tradition. Blue represents liberty and red honours the country’s heroes."
+  },
+  "ROU": {
+    "fr": "Le bleu, le jaune et le rouge réunissent les couleurs historiques de la Valachie et de la Moldavie, les deux principautés à l’origine de la Roumanie.",
+    "en": "Blue, yellow and red combine the historic colours of Wallachia and Moldavia, the principalities that formed Romania."
+  },
+  "GBR": {
+    "fr": "L’Union Jack superpose trois croix, celles de saint Georges pour l’Angleterre, de saint André pour l’Écosse et de saint Patrick pour l’Irlande.",
+    "en": "The Union Jack combines the crosses of St George for England, St Andrew for Scotland and St Patrick for Ireland."
+  },
+  "RUS": {
+    "fr": "Le tricolore blanc, bleu et rouge vient de la tradition maritime russe. Ses couleurs n’ont pas de signification officielle.",
+    "en": "The white, blue and red tricolour has roots in Russia’s maritime history. Its colours have no official meaning."
+  },
+  "RWA": {
+    "fr": "Le soleil doré symbolise l’unité et la connaissance. Le bleu évoque la paix, le jaune le développement et le vert la prospérité espérée.",
+    "en": "The golden sun symbolises unity and enlightenment. Blue represents peace, yellow development and green hope for prosperity."
+  },
+  "KNA": {
+    "fr": "Les deux étoiles blanches représentent les deux îles de la fédération. La diagonale noire rappelle les origines africaines de la population.",
+    "en": "The two white stars represent the two islands of the federation. The black diagonal recalls the people’s African heritage."
+  },
+  "SMR": {
+    "fr": "Les trois tours de l’écu représentent les forteresses de Guaita, Cesta et Montale, qui dominent le mont Titano.",
+    "en": "The three towers on the shield represent the fortresses of Guaita, Cesta and Montale on Mount Titano."
+  },
+  "VCT": {
+    "fr": "Les trois losanges verts dessinent le V de Vincent. Leur forme évoque les îles, surnommées les « joyaux des Antilles ».",
+    "en": "The three green diamonds form a V for Vincent. Their shape reflects the islands’ nickname, the “Gems of the Antilles”."
+  },
+  "LCA": {
+    "fr": "Les triangles superposés rappellent les deux sommets volcaniques de l’île, le Gros Piton et le Petit Piton.",
+    "en": "The overlapping triangles recall the island’s two volcanic peaks, Gros Piton and Petit Piton."
+  },
+  "SLB": {
+    "fr": "La diagonale jaune représente le soleil entre le bleu de l’océan et le vert des terres. Les étoiles évoquent les principaux groupes d’îles.",
+    "en": "The yellow diagonal represents sunshine between blue ocean and green land. The stars recall the main island groups."
+  },
+  "WSM": {
+    "fr": "Les étoiles blanches sur fond bleu dessinent la Croix du Sud. Le rouge représente le courage et le bleu la liberté.",
+    "en": "The white stars on blue trace the Southern Cross. Red represents courage and blue stands for freedom."
+  },
+  "STP": {
+    "fr": "Les deux étoiles noires représentent les îles de Sao Tomé et de Principe. Le jaune évoque le cacao, une culture importante de l’archipel.",
+    "en": "The two black stars represent São Tomé and Príncipe, the main islands. Yellow stands for cocoa, an important local crop."
+  },
+  "SEN": {
+    "fr": "L’étoile verte représente le ciel et les valeurs spirituelles du peuple sénégalais. Elle distingue ce drapeau de celui du Mali.",
+    "en": "The green star represents the sky and the spiritual values of the Senegalese people. It distinguishes this flag from Mali’s."
+  },
+  "SRB": {
+    "fr": "L’aigle à deux têtes porte un écu orné d’une croix. Les bandes rouge, bleue et blanche reprennent les couleurs panslaves.",
+    "en": "The double-headed eagle carries a shield bearing a cross. The red, blue and white stripes use the Pan-Slavic colours."
+  },
+  "SYC": {
+    "fr": "Les bandes qui s’ouvrent en éventail évoquent l’élan du pays vers l’avenir. Le bleu figure le ciel et la mer, le jaune le soleil.",
+    "en": "The stripes fan out to suggest a country moving into the future. Blue represents sky and sea, and yellow the sun."
+  },
+  "SLE": {
+    "fr": "Le vert évoque les montagnes et l’agriculture, le blanc l’unité et la justice, le bleu la mer et le port naturel de Freetown.",
+    "en": "Green evokes the mountains and farming, white unity and justice, and blue the sea and Freetown’s natural harbour."
+  },
+  "SGP": {
+    "fr": "Le croissant figure une jeune nation en plein essor. Les cinq étoiles représentent la démocratie, la paix, le progrès, la justice et l’égalité.",
+    "en": "The crescent represents a young nation on the rise. The stars stand for democracy, peace, progress, justice and equality."
+  },
+  "SVK": {
+    "fr": "La double croix blanche se dresse sur trois collines bleues. Cet écu distingue la Slovaquie des autres drapeaux aux couleurs panslaves.",
+    "en": "The white double cross stands on three blue hills. This shield sets Slovakia apart from other flags in Pan-Slavic colours."
+  },
+  "SVN": {
+    "fr": "Le sommet blanc représente le Triglav, point culminant du pays. Les lignes ondulées en dessous évoquent la mer et les rivières.",
+    "en": "The white peak represents Triglav, the country’s highest mountain. The wavy lines below stand for the sea and rivers."
+  },
+  "SOM": {
+    "fr": "Les cinq branches de l’étoile évoquent les cinq régions historiques où vivent les populations somalies de la Corne de l’Afrique.",
+    "en": "The five points of the star recall the five historic regions inhabited by Somali people in the Horn of Africa."
+  },
+  "SDN": {
+    "fr": "Le triangle vert évoque l’islam et l’agriculture. Les trois bandes et le triangle reprennent les couleurs panarabes.",
+    "en": "The green triangle represents Islam and agriculture. Together the stripes and triangle use the Pan-Arab colours."
+  },
+  "SSD": {
+    "fr": "Le triangle bleu représente le Nil. L’étoile dorée symbolise l’unité des États du Soudan du Sud.",
+    "en": "The blue triangle represents the Nile. The gold star symbolises the unity of the states of South Sudan."
+  },
+  "LKA": {
+    "fr": "Le lion évoque le peuple cinghalais et son épée la souveraineté du pays. Les quatre feuilles aux angles sont des symboles bouddhistes.",
+    "en": "The lion represents the Sinhalese people and its sword stands for sovereignty. The four leaves in the corners are Buddhist symbols."
+  },
+  "SWE": {
+    "fr": "La croix nordique reprend l’or et le bleu des armoiries suédoises, où trois couronnes d’or se détachent sur fond bleu.",
+    "en": "The Nordic cross uses the gold and blue of Sweden’s coat of arms, which shows three gold crowns on blue."
+  },
+  "CHE": {
+    "fr": "La croix blanche servait déjà de signe de reconnaissance aux soldats confédérés à la bataille de Laupen, en 1339.",
+    "en": "Swiss troops were already using a white cross to recognise one another at the Battle of Laupen in 1339."
+  },
+  "SUR": {
+    "fr": "L’étoile dorée symbolise l’unité des communautés du Suriname. Le vert évoque la fertilité des terres et le blanc la justice.",
+    "en": "The gold star represents unity among Suriname’s communities. Green evokes fertile land and white represents justice."
+  },
+  "SYR": {
+    "fr": "Le vert, le blanc, le noir et les trois étoiles rouges reprennent le dessin de 1932, utilisé lors de l’indépendance de la Syrie.",
+    "en": "The three red stars and the green, white and black stripes revive the 1932 design that Syria used at independence."
+  },
+  "TJK": {
+    "fr": "La couronne dorée représente le peuple tadjik. La bande blanche évoque le coton et les sommets enneigés.",
+    "en": "The gold crown represents the Tajik people. The white band recalls cotton and snow-covered mountains."
+  },
+  "TZA": {
+    "fr": "Le dessin réunit des couleurs des drapeaux du Tanganyika et de Zanzibar. Le bleu évoque les lacs, les rivières et l’océan Indien.",
+    "en": "The design combines colours from the flags of Tanganyika and Zanzibar. Blue evokes the lakes, rivers and Indian Ocean."
+  },
+  "TCD": {
+    "fr": "Le bleu évoque le ciel et le sud du pays, le jaune le soleil et le désert du nord. Le rouge symbolise l’unité et le sacrifice.",
+    "en": "Blue evokes the sky and the south of the country, yellow the sun and the northern desert. Red stands for unity and sacrifice."
+  },
+  "CZE": {
+    "fr": "Le blanc et le rouge viennent des armoiries de Bohême. Le triangle bleu a été ajouté en 1920 pour distinguer le drapeau tchécoslovaque de celui de la Pologne.",
+    "en": "White and red come from the arms of Bohemia. The blue triangle was added in 1920 to distinguish Czechoslovakia’s flag from Poland’s."
+  },
+  "THA": {
+    "fr": "La large bande bleue centrale représente la monarchie, les bandes blanches la religion et les rouges la nation.",
+    "en": "The broad blue stripe in the centre represents the monarchy, the white stripes religion and the red stripes the nation."
+  },
+  "TLS": {
+    "fr": "L’étoile blanche représente la paix et sert de guide. Le triangle jaune rappelle la colonisation et le rouge la lutte pour la liberté.",
+    "en": "The white star stands for peace and serves as a guiding light. Yellow recalls colonial rule and red the struggle for freedom."
+  },
+  "TGO": {
+    "fr": "Les cinq bandes représentent les cinq régions du Togo. Le vert évoque l’agriculture et le jaune les richesses minières.",
+    "en": "The five stripes represent Togo’s five regions. Green stands for agriculture and yellow for mineral wealth."
+  },
+  "TON": {
+    "fr": "La croix rouge évoque le christianisme. Le rouge rappelle le sacrifice du Christ et le blanc représente la pureté.",
+    "en": "The red cross represents Christianity. Red recalls Christ’s sacrifice and white stands for purity."
+  },
+  "TTO": {
+    "fr": "La diagonale noire représente la terre, ses bords blancs l’eau et le fond rouge le feu et l’énergie du soleil.",
+    "en": "The black diagonal stands for earth, its white edges for water and the red background for fire and the sun’s energy."
+  },
+  "TUN": {
+    "fr": "Le croissant et l’étoile rouges sont des symboles de l’islam. Le disque blanc qui les entoure représente la paix.",
+    "en": "The red crescent and star are symbols of Islam. The white disc around them represents peace."
+  },
+  "TKM": {
+    "fr": "La bande rouge reprend cinq motifs de tapis turkmènes. Les cinq étoiles blanches représentent les régions du pays.",
+    "en": "The red band features five traditional Turkmen carpet patterns. The five white stars represent the country’s regions."
+  },
+  "TUR": {
+    "fr": "Le croissant et l’étoile blancs sur fond rouge reprennent un motif hérité du drapeau de l’Empire ottoman.",
+    "en": "The white crescent and star on a red field carry forward a design from the flag of the Ottoman Empire."
+  },
+  "TUV": {
+    "fr": "Les neuf étoiles jaunes forment une carte de l’archipel. Chacune représente une île ou un atoll des Tuvalu.",
+    "en": "The nine yellow stars form a map of the archipelago. Each represents one of Tuvalu’s islands or atolls."
+  },
+  "UKR": {
+    "fr": "Les couleurs remontent à des armoiries médiévales. Une image populaire y voit un ciel bleu au-dessus d’un champ de blé mûr.",
+    "en": "The colours go back to medieval heraldry. A popular interpretation sees a blue sky above a field of ripe wheat."
+  },
+  "URY": {
+    "fr": "Les neuf bandes rappellent les neuf départements d’origine. Le Soleil de Mai évoque la révolution de 1810, comme sur le drapeau argentin.",
+    "en": "The nine stripes recall the original nine departments. The Sun of May commemorates the 1810 revolution, as on Argentina’s flag."
+  },
+  "VUT": {
+    "fr": "Le Y jaune reproduit la disposition des îles dans le Pacifique. Le motif en spirale représente une défense de sanglier.",
+    "en": "The yellow Y echoes the layout of the islands in the Pacific. The spiral motif depicts a boar’s tusk."
+  },
+  "VAT": {
+    "fr": "Les deux clés croisées, l’une d’or et l’autre d’argent, sont celles de saint Pierre. Elles symbolisent l’autorité du pape.",
+    "en": "The crossed keys, one gold and one silver, are the keys of St Peter. They symbolise papal authority."
+  },
+  "VEN": {
+    "fr": "Les étoiles en arc rappellent les provinces de l’indépendance. La huitième, ajoutée en 2006, représente la province historique de Guyane.",
+    "en": "The arc of stars recalls the provinces of the independence era. The eighth, added in 2006, represents the historic province of Guayana."
+  },
+  "VNM": {
+    "fr": "Les cinq branches de l’étoile représentent les paysans, les ouvriers, les intellectuels, les commerçants et les soldats. Le rouge évoque la révolution.",
+    "en": "The star’s five points represent farmers, workers, intellectuals, traders and soldiers. Red recalls the revolution."
+  },
+  "YEM": {
+    "fr": "Les trois bandes reprennent les couleurs du drapeau de la Libération arabe. Le noir évoque l’oppression passée et le blanc l’espoir d’un avenir meilleur.",
+    "en": "The stripes use the colours of the Arab Liberation Flag. Black recalls past oppression and white expresses hope for a brighter future."
+  },
+  "ZMB": {
+    "fr": "L’aigle en vol représente la capacité à surmonter les difficultés. L’orange rappelle les richesses minières du pays, notamment le cuivre.",
+    "en": "The eagle in flight represents the ability to rise above difficulties. Orange recalls the country’s mineral wealth, especially copper."
+  },
+  "ZWE": {
+    "fr": "L’oiseau doré reprend la forme des sculptures de pierre du Grand Zimbabwe. Il rappelle l’histoire de cette ancienne cité.",
+    "en": "The golden bird echoes the stone sculptures of Great Zimbabwe and recalls the history of the ancient city."
+  },
+  "XKX": {
+    "fr": "La silhouette dorée dessine la carte du Kosovo. Les six étoiles blanches représentent six des principales communautés du pays.",
+    "en": "The golden outline is a map of Kosovo. The six white stars represent six of the country’s main communities."
+  },
+  "TWN": {
+    "fr": "Les douze rayons du soleil blanc représentent les mois de l’année et les douze périodes de deux heures de la journée chinoise traditionnelle.",
+    "en": "The white sun’s twelve rays represent the months of the year and the twelve two-hour periods of the traditional Chinese day."
+  }
+}

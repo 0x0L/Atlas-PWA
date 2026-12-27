@@ -6,6 +6,10 @@ import { join } from "node:path";
 import vm from "node:vm";
 import { build } from "vite";
 import { JSDOM } from "jsdom";
+import data from "../src/data.json" with { type: "json" };
+import flagNotes from "../src/flag-notes.json" with { type: "json" };
+
+const names = new Map(data.countries.map((c) => [c.id, c.name]));
 
 const scope = "https://example.test/atlas/";
 let directory, html, script;
@@ -562,4 +566,304 @@ test("the production worker precaches all assets and serves offline requests at 
     respondWith: (value) => (pending = value),
   });
   assert.equal(await pending, scope + "index.html");
+});
+
+test("every quiz country has a local flag and a visible outline in the built game", async () => {
+  const { countries } = data;
+  const svg = await readFile(join(directory, "silhouettes.svg"), "utf8");
+  const dom = new JSDOM(svg, { contentType: "image/svg+xml" });
+  const doc = dom.window.document;
+  assert.equal(doc.querySelectorAll("path").length, countries.length);
+  const artwork = new Set();
+  const parser = new dom.window.DOMParser();
+  for (const { id } of countries) {
+    const source = await readFile(join(directory, "flags", id + ".svg"), "utf8");
+    artwork.add(source);
+    const flag = parser.parseFromString(source, "image/svg+xml");
+    assert.equal(flag.documentElement.localName, "svg", id);
+    const box = flag.documentElement.getAttribute("viewBox").split(/[,\s]+/).map(Number);
+    assert.ok(box.length === 4 && box[2] > 0 && box[3] > 0, id);
+    assert.ok(flag.querySelector("path,rect"), id);
+    assert.equal(flag.querySelector("script,image,foreignObject"), null, id);
+    for (const use of flag.querySelectorAll("use")) {
+      const ref = use.getAttribute("href") || use.getAttribute("xlink:href");
+      assert.ok(ref.startsWith("#") && flag.getElementById(ref.slice(1)), id);
+    }
+    const path = doc.getElementById(id).getAttribute("d");
+    assert.match(path, /^M[\d,M hZv-]+Z$/, id);
+    const points = path.match(/\d+,\d+/g).map((p) => p.split(",").map(Number));
+    const span = (i) => {
+      const values = points.map((p) => p[i]);
+      return Math.max(...values) - Math.min(...values);
+    };
+    assert.ok(Math.max(span(0), span(1)) > 320, id);
+  }
+  assert.equal(artwork.size, countries.length);
+  dom.window.close();
+});
+
+test("flag zoom preserves proportions, stops at 8x and resets between questions", (t) => {
+  const { get, document, window } = launch(t);
+  document.querySelector('[name="mode"][value="flag"]').click();
+  get("start").click();
+  const viewport = get("flagViewport");
+  const flag = get("flag");
+  Object.defineProperties(viewport, {
+    clientWidth: { value: 300 },
+    clientHeight: { value: 200 },
+    scrollWidth: { get: () => Math.max(300, parseFloat(flag.style.width) || 0) },
+    scrollHeight: { get: () => Math.max(200, parseFloat(flag.style.width) || 0) },
+  });
+  Object.defineProperties(flag, {
+    naturalWidth: { value: 512 },
+    naturalHeight: { value: 512 },
+  });
+  flag.dispatchEvent(new window.Event("load"));
+  assert.ok(get("flagOut").disabled);
+  get("flagIn").click();
+  assert.equal(flag.style.width, "344px");
+  assert.equal(flag.style.height, "auto");
+  assert.equal(viewport.scrollLeft, 22);
+  assert.equal(viewport.scrollTop, 72);
+  get("flagIn").click();
+  get("flagIn").click();
+  assert.equal(flag.style.width, "1376px");
+  assert.ok(get("flagIn").disabled);
+  get("flagOut").click();
+  assert.equal(flag.style.width, "688px");
+  get("skip").click();
+  get("next").click();
+  assert.equal(flag.style.width, "");
+  assert.ok(get("flagOut").disabled);
+  assert.equal(viewport.scrollLeft, 0);
+  assert.equal(viewport.scrollTop, 0);
+});
+
+test("Mexico uses the detailed local flag and reveals the close-up only after answering", async (t) => {
+  const { get, document } = launch(t, { "MEX:flag": legacyMiss });
+  get("weak").click();
+  assert.equal(get("flag").src, scope + "flags/MEX.svg");
+  const svg = await readFile(join(directory, "flags/MEX.svg"), "utf8");
+  assert.match(svg, /viewBox="0 0 980 560"/);
+  assert.ok(get("emblemDetail").hidden);
+  get("skip").click();
+  assert.ok(!get("emblemDetail").hidden);
+  assert.match(get("flagMeaning").textContent, /serpent/);
+  assert.equal(get("emblem").src, get("flag").src);
+  const summary = get("emblemDetail").querySelector("summary");
+  assert.match(summary.textContent, /armoiries/);
+  summary.click();
+  assert.ok(get("emblemDetail").open);
+  get("leave").click();
+  document.querySelector('[data-lang="en"]').click();
+  get("resume").click();
+  assert.match(summary.textContent, /coat of arms/);
+  assert.ok(get("emblemDetail").open);
+  get("next").click();
+  get("again").click();
+  assert.ok(get("emblemDetail").hidden);
+  assert.ok(!get("emblemDetail").open);
+});
+
+test("flag review uses country aliases, survives a pause and never earns a record", (t) => {
+  const { get, document, window } = launch(t, { "FRA:flag": legacyMiss });
+  get("weak").click();
+  assert.match(get("question").textContent, /drapeau/);
+  assert.ok(get("flagNote").hidden);
+  assert.equal(get("flagMeaning").textContent, "");
+  assert.ok(get("mapbox").hidden && get("legend").hidden);
+  assert.ok(!get("picture").hidden && !get("flag").hidden);
+  assert.equal(get("flag").src, scope + "flags/FRA.svg");
+  assert.equal(document.activeElement, get("answer"));
+  get("leave").click();
+  document.querySelector('[data-lang="en"]').click();
+  get("resume").click();
+  assert.match(get("question").textContent, /flag/);
+  get("answer").value = "la Frnace";
+  get("answerform").requestSubmit();
+  assert.equal(get("verdict").textContent, "Correct!");
+  assert.ok(!get("flagNote").hidden);
+  assert.equal(get("flagMeaning").textContent, flagNotes.FRA.en);
+  assert.ok(get("emblemDetail").hidden);
+  get("leave").click();
+  document.querySelector('[data-lang="fr"]').click();
+  get("resume").click();
+  assert.match(get("flagNote").textContent, /Les symboles du drapeau/);
+  assert.equal(get("flagMeaning").textContent, flagNotes.FRA.fr);
+  get("next").click();
+  assert.ok(get("resultBest").hidden);
+  assert.equal(window.localStorage.getItem("atlas.bests.v1"), null);
+  get("resultMenu").click();
+  assert.ok(get("weak").hidden);
+  assert.match(get("modeStatsRows").textContent, /drapeau/);
+});
+
+test("all flags have distinct explanations in French and English", () => {
+  for (const language of ["fr", "en"]) {
+    const notes = data.countries.map(({ id }) => flagNotes[id][language]);
+    assert.ok(notes.every((note) => typeof note === "string" && note.trim()));
+    assert.equal(new Set(notes).size, data.countries.length);
+  }
+});
+
+test("wrong flag guesses keep the correction alongside the explanation", (t) => {
+  const { get } = launch(t, { "JPN:flag": { ...legacyMiss, pending: [5] } });
+  get("weak").click();
+  const wrong = [...get("choices").children].find((button) => button.value !== "Japon");
+  wrong.click();
+  assert.match(get("expectedAnswer").textContent, /Japon/);
+  assert.ok(get("answerDetail").textContent.includes(wrong.value));
+  assert.ok(!get("flagNote").hidden);
+  assert.match(get("flagMeaning").textContent, /soleil/);
+});
+
+test("a dot-only country has a silhouette question and country choices in either language", (t) => {
+  const { get, document } = launch(t, {
+    "AND:silhouette": { ...legacyMiss, pending: [10] },
+  });
+  get("weak").click();
+  assert.ok(get("mapbox").hidden);
+  assert.ok(!get("silhouette").hasAttribute("hidden"));
+  assert.equal(get("outline").getAttribute("href"), "./silhouettes.svg#AND");
+  assert.equal(get("choices").children.length, 10);
+  const correct = [...get("choices").children].find((b) => b.value === "Andorre");
+  assert.equal(correct.textContent, "Andorre");
+  get("leave").click();
+  document.querySelector('[data-lang="en"]').click();
+  get("resume").click();
+  assert.equal(correct.textContent, "Andorra");
+  correct.click();
+  assert.equal(get("verdict").textContent, "Correct!");
+  get("next").click();
+  get("resultMenu").click();
+  assert.ok(get("weak").hidden);
+});
+
+test("mixed games rotate through all seven modes and restore the map after artwork", (t) => {
+  const { get } = launch(t, {}, "en");
+  get("start").click();
+  const modes = new Set();
+  for (let i = 0; i < 10; i++) {
+    const kind = get("kind").textContent;
+    modes.add(kind);
+    const picture = /flag|silhouette/.test(kind);
+    assert.equal(get("picture").hidden, !picture);
+    assert.equal(get("mapbox").hidden, picture);
+    assert.equal(get("legend").hidden, picture);
+    assert.ok(get("flagNote").hidden);
+    get("skip").click();
+    assert.equal(get("flagNote").hidden, kind !== "Identify a flag");
+    assert.equal(Boolean(get("flagMeaning").textContent), kind === "Identify a flag");
+    get("next").click();
+  }
+  assert.equal(modes.size, 7);
+});
+
+test("survival continues across a full region, costs a life on errors and skips, and saves only the best run", (t) => {
+  const { get, document, window } = launch(t);
+  const choose = (id, value) => {
+    get(id).value = value;
+    get(id).dispatchEvent(new window.Event("change"));
+  };
+  document.querySelector('[name="mode"][value="silhouette"]').click();
+  choose("region", "South America");
+  choose("count", "survival");
+  assert.ok(!get("survivalHelp").hidden);
+  get("start").click();
+  assert.equal(get("progress").textContent, "♥♥♥");
+  assert.ok(get("track").hidden);
+  const seen = new Set();
+  let last;
+  for (let i = 0; i < 13; i++) {
+    const id = get("outline").getAttribute("href").split("#")[1];
+    if (i === 12) assert.equal(seen.size, 12);
+    assert.notEqual(id, last);
+    last = id;
+    seen.add(id);
+    get("answer").value = names.get(id);
+    get("answerform").requestSubmit();
+    assert.equal(get("progress").textContent, "♥♥♥");
+    get("next").click();
+  }
+  get("answer").value = "Atlantide";
+  get("answerform").requestSubmit();
+  get("skip").click();
+  assert.equal(get("progress").textContent, "♥♥♡");
+  get("leave").click();
+  choose("count", "10");
+  get("resume").click();
+  get("next").click();
+  get("skip").click();
+  assert.equal(get("progress").textContent, "♥♡♡");
+  get("next").click();
+  get("skip").click();
+  assert.equal(get("next").textContent, "Voir les résultats");
+  get("next").click();
+  assert.equal(get("resultTitle").textContent, "Plus de vies !");
+  assert.match(get("total").textContent, /^13 \/ 16/);
+  assert.match(get("resultBest").textContent, /Nouveau record personnel : 13/);
+  get("retry").click();
+  assert.ok(!get("track").hidden);
+  assert.match(get("progress").textContent, /Question 1/);
+  get("leave").click();
+  assert.ok(get("selectedBest").hidden);
+  choose("count", "survival");
+  assert.match(get("selectedBest").textContent, /13/);
+  assert.match(get("bestList").textContent, /Amérique du Sud.*Survie/);
+  get("start").click();
+  for (let i = 0; i < 3; i++) {
+    get("skip").click();
+    get("next").click();
+  }
+  assert.equal(get("resultBest").textContent, "Record personnel : 13");
+  const saved = window.localStorage.getItem("atlas.bests.v1");
+  assert.deepEqual(JSON.parse(saved), { "silhouette:South America:0:survival": 13 });
+  const app = launch(t, {}, "en", w => w.localStorage.setItem("atlas.bests.v1", saved));
+  assert.match(app.get("bestList").textContent, /Survival.*13/);
+  app.window.confirm = () => true;
+  app.get("clearStatistics").click();
+  assert.ok(app.get("personalBests").hidden);
+  assert.equal(app.window.localStorage.getItem("atlas.bests.v1"), null);
+});
+
+test("fixed and timed flag records stay separate by format and use the actual regional length", (t) => {
+  const { get, document, window } = launch(t);
+  document.querySelector('[name="mode"][value="flag"]').click();
+  get("region").value = "South America";
+  get("count").value = "50";
+  get("format").value = "5";
+  get("start").click();
+  const answerFlag = () => {
+    const [, id] = get("flag").src.match(/\/flags\/([A-Z]{3})\.svg$/);
+    const name = names.get(id);
+    assert.ok(name);
+    if (get("choices").hidden) {
+      get("answer").value = name;
+      get("answerform").requestSubmit();
+    } else {
+      [...get("choices").children].find((button) => button.value === name).click();
+    }
+  };
+  for (let i = 0; i < 12; i++) {
+    answerFlag();
+    get("next").click();
+  }
+  assert.match(get("resultBest").textContent, /12 \/ 12/);
+  get("resultMenu").click();
+  get("format").value = "0";
+  get("format").dispatchEvent(new window.Event("change"));
+  assert.ok(get("selectedBest").hidden);
+  let now = 0, tick;
+  Object.defineProperty(window.performance, "now", { value: () => now });
+  window.setInterval = (fn) => { tick = fn; return 1; };
+  get("count").value = "timed";
+  get("start").click();
+  answerFlag();
+  now = 60_000;
+  tick();
+  assert.match(get("resultBest").textContent, /Nouveau record personnel : 1 !/);
+  assert.deepEqual(JSON.parse(window.localStorage.getItem("atlas.bests.v1")), {
+    "flag:South America:5:12": 12,
+    "flag:South America:0:timed": 1,
+  });
 });

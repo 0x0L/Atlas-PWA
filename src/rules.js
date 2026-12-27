@@ -30,8 +30,11 @@ function distance(a, b) {
   return d[a.length][b.length];
 }
 
+export const countryAnswer = (mode) =>
+  mode === "name" || mode === "flag" || mode === "silhouette";
+
 export const terms = (c, mode) =>
-  mode === "name"
+  countryAnswer(mode)
     ? [c.name, c.nameEn, ...c.na].filter(Boolean)
     : [c.capital, c.capitalEn, ...c.ca].filter(Boolean);
 

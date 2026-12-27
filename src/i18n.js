@@ -73,7 +73,9 @@ export function initLanguages(onChange) {
 }
 
 export const descriptions = {
-  mix: "Switch between countries, capitals, cities and population estimates.",
+  mix: "Alternate between all seven types of questions.",
+  flag: "Identify the country from its flag.",
+  silhouette: "Recognise the country by its outline without its neighbours.",
   name: "Identify the country highlighted on the map.",
   click: "Select the requested country on the map, then confirm.",
   capital: "Name the capital of the country shown. The diamond marks the city.",

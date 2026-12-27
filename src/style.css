@@ -217,7 +217,7 @@ legend {
 }
 .mode-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 .mode-tile {
@@ -282,6 +282,14 @@ legend {
 .mode-tile:nth-child(5) .mode-icon {
   background: #c9eacb;
   color: #24623e;
+}
+.mode-tile:nth-child(7) .mode-icon {
+  background: #ffd5df;
+  color: #993053;
+}
+.mode-tile:nth-child(8) .mode-icon {
+  background: #bceae4;
+  color: #145e62;
 }
 .mode-tile input:checked + .mode-face {
   border-color: var(--blue);
@@ -428,6 +436,42 @@ button.primary:active:enabled {
   margin-top: 12px;
   font-size: 14px;
 }
+#bestList {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 14px;
+}
+#bestList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+#bestList strong {
+  color: var(--blue);
+  white-space: nowrap;
+}
+#survivalHelp, #selectedBest {
+  font-size: 14px;
+  margin-top: 12px;
+}
+#selectedBest, #resultBest {
+  color: var(--blue);
+  font-weight: 750;
+}
+#resultBest {
+  margin-bottom: 12px;
+}
+#resultBest.improved {
+  display: inline-block;
+  color: #644809;
+  background: #ffedab;
+  padding: 5px 12px;
+  border-radius: 12px;
+}
 #study p {
   font-size: 14px;
   margin: 8px 0;
@@ -473,6 +517,14 @@ a {
 #progress {
   color: var(--blue);
 }
+#progress.lives {
+  font-size: 23px;
+  color: #b33149;
+  letter-spacing: 2px;
+}
+#track[hidden] + .prompt {
+  margin-top: 12px;
+}
 .score-pill {
   background: #ffedab;
   border-radius: 20px;
@@ -501,6 +553,57 @@ a {
   overflow: hidden;
   background: var(--sky);
   margin: 12px 0 6px;
+}
+#picture {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin: 12px 0 16px;
+  height: clamp(210px, 35svh, 340px);
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  background-color: #deeff3;
+  background-image: linear-gradient(#a0c9d344 1px, transparent 1px),
+    linear-gradient(90deg, #a0c9d344 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: center;
+  grid-template: 100% / 100%;
+}
+#flagViewport {
+  justify-self: start;
+  width: calc(100% - 48px);
+  height: 100%;
+  overflow: auto;
+  align-content: safe center;
+  user-select: none;
+}
+#flagViewport:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+#flagViewport[tabindex] {
+  cursor: grab;
+  overscroll-behavior: contain;
+}
+#flagViewport[tabindex]:active {
+  cursor: grabbing;
+}
+#flag {
+  display: block;
+  margin: auto;
+  width: 94%;
+  height: 86%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px #23325235);
+}
+#silhouette {
+  width: 92%;
+  height: 90%;
+  fill: var(--blue);
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
 }
 #map {
   display: block;
@@ -720,6 +823,35 @@ input {
   margin-top: 4px;
   font-size: 14px;
 }
+#flagNote {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #23325230;
+  font-size: 15px;
+  max-width: 65ch;
+}
+#flagNote strong {
+  color: var(--accent);
+  font-size: 14px;
+}
+#emblemDetail summary {
+  padding: 10px 0;
+  font-weight: 750;
+  color: var(--blue);
+}
+#emblemDetail div {
+  display: grid;
+  place-items: center;
+  grid-template: 100% / 100%;
+  width: min(100%, 280px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+}
+/* The central white stripe occupies one third of the Mexican flag. */
+#emblem {
+  width: 300%;
+}
 .streak {
   display: inline-block;
   margin-top: 6px;
@@ -795,15 +927,12 @@ input {
     border-radius: 14px;
   }
   .mode-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 7px;
   }
-  .mode-tile {
-    grid-column: span 2;
-  }
   .mode-face {
-    padding: 8px 4px;
-    font-size: 13px;
+    padding: 8px 2px;
+    font-size: clamp(11px, 3vw, 13px);
+    overflow-wrap: anywhere;
     gap: 3px;
   }
   .mode-icon {
@@ -823,6 +952,9 @@ input {
   }
   .settings-row label {
     min-width: 0;
+  }
+  #formatLabel:not([hidden]) ~ label:last-of-type {
+    grid-column: 1/-1;
   }
   .play {
     min-width: 0;
@@ -851,6 +983,21 @@ input {
   }
   .track {
     margin-bottom: 12px;
+  }
+}
+@media (min-width: 890px) {
+  .mode-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@media (max-width: 369px) {
+  .mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mode-face {
+    flex-direction: row;
+    padding: 6px;
+    text-align: left;
   }
 }
 
